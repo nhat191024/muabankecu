@@ -13,6 +13,8 @@ use Filament\Forms\Components\RichEditor\FileAttachmentProviders\SpatieMediaLibr
 use Filament\Forms\Components\RichEditor\Models\Concerns\InteractsWithRichContent;
 use Filament\Forms\Components\RichEditor\Models\Contracts\HasRichContent;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -20,6 +22,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Str;
 use Spatie\MediaLibrary\HasMedia;
 
 /**
@@ -56,6 +59,66 @@ class Product extends Model implements HasMedia, HasRichContent
 {
     /** @use HasFactory<ProductFactory> */
     use HasFactory, HasOptimizedImages, HasPublicUrl, HasSeoMeta, InteractsWithRichContent, SetsPublishedAt;
+
+    /** The longest search term that is looked at. */
+    public const int SEARCH_LENGTH = 100;
+
+    /**
+     * The products visitors can see.
+     *
+     * @param  Builder<Product>  $query
+     */
+    #[Scope]
+    protected function published(Builder $query): void
+    {
+        $query->where('status', PublishStatus::Published);
+    }
+
+    /**
+     * Products where every word of the term is in the name, the code or the slug.
+     * The slug lets a word typed without accents find an accented name.
+     *
+     * @param  Builder<Product>  $query
+     */
+    #[Scope]
+    protected function matching(Builder $query, string $term): void
+    {
+        $words = preg_split('/\s+/u', mb_substr($term, 0, self::SEARCH_LENGTH), -1, PREG_SPLIT_NO_EMPTY);
+
+        foreach ($words ?: [] as $word) {
+            // "!" escapes the wildcards: both MySQL and SQLite accept it as the escape character.
+            $pattern = '%'.str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $word).'%';
+            $slug = Str::slug($word);
+
+            $query->where(function (Builder $query) use ($pattern, $slug): void {
+                $query->whereRaw("name like ? escape '!'", [$pattern])
+                    ->orWhereRaw("code like ? escape '!'", [$pattern]);
+
+                // A word made of symbols only has no slug, and an empty one would match everything.
+                if ($slug !== '') {
+                    $query->orWhere('slug', 'like', '%'.$slug.'%');
+                }
+            });
+        }
+    }
+
+    /**
+     * Other published products of the same category, newest first.
+     *
+     * @return Collection<int, Product>
+     */
+    public function related(int $limit = 4): Collection
+    {
+        return self::query()
+            ->published()
+            ->where('category_id', $this->category_id)
+            ->whereKeyNot($this->id)
+            ->latest('published_at')
+            ->latest('id')
+            ->limit($limit)
+            ->with('media')
+            ->get();
+    }
 
     /**
      * Get the attributes that should be cast.

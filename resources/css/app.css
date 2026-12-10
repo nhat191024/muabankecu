@@ -1,5 +1,6 @@
 @import 'tailwindcss';
 @import 'basecoat-css';
+@import 'basecoat-css/typeset';
 
 @source '../views';
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
@@ -20,6 +21,14 @@
 .btn:not([data-variant]):hover,
 .btn[data-variant='primary']:hover {
     background-color: color-mix(in oklab, var(--primary), black 12%);
+}
+
+/* A wide table from the editor scrolls by itself instead of stretching the page on a phone. */
+.typeset table {
+    display: block;
+    width: max-content;
+    max-width: 100%;
+    overflow-x: auto;
 }
 
 [x-cloak] {

@@ -72,3 +72,37 @@ it('builds the product category tree without hidden branches, in a single query'
         ->and($tree->last()->children->first()->children->pluck('name')->all())->toBe(['Grandchild'])
         ->and(DB::getQueryLog())->toHaveCount(1);
 });
+
+it('finds a visible category with its parents and visible branch in a single query', function () {
+    $root = Category::factory()->create();
+    $middle = Category::factory()->for($root, 'parent')->create(['slug' => 'giua']);
+    $leaf = Category::factory()->for($middle, 'parent')->create();
+    $hidden = Category::factory()->for($middle, 'parent')->create(['is_visible' => false]);
+    Category::factory()->for($hidden, 'parent')->create();
+
+    DB::enableQueryLog();
+    $found = Category::findVisibleBySlug('giua');
+
+    expect($found->is($middle))->toBeTrue()
+        ->and(array_column($found->ancestors(), 'id'))->toBe([$root->id])
+        ->and($found->branchIds())->toBe([$middle->id, $leaf->id])
+        ->and(DB::getQueryLog())->toHaveCount(1);
+});
+
+it('does not find a category that is hidden, under a hidden one or for posts', function () {
+    $hidden = Category::factory()->create(['slug' => 'an', 'is_visible' => false]);
+    Category::factory()->for($hidden, 'parent')->create(['slug' => 'con-cua-an']);
+    Category::factory()->post()->create(['slug' => 'bai-viet']);
+
+    expect(Category::findVisibleBySlug('an'))->toBeNull()
+        ->and(Category::findVisibleBySlug('con-cua-an'))->toBeNull()
+        ->and(Category::findVisibleBySlug('bai-viet'))->toBeNull();
+});
+
+it('cuts the trail to a category at the first hidden one', function () {
+    $root = Category::factory()->create();
+    $hidden = Category::factory()->for($root, 'parent')->create(['is_visible' => false]);
+    $leaf = Category::factory()->for($hidden, 'parent')->create();
+
+    expect(array_column(Category::visibleTrailTo($leaf->id), 'id'))->toBe([$root->id]);
+});

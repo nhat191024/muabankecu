@@ -3,22 +3,11 @@
 use App\Models\Category;
 use App\Models\MenuItem;
 use App\Models\Page;
-use App\Models\Setting;
 use Database\Seeders\PageSeeder;
 
 beforeEach(function () {
     $this->withoutVite();
 });
-
-/**
- * @param  array<string, string>  $settings
- */
-function configureSite(array $settings): void
-{
-    foreach ($settings as $key => $value) {
-        Setting::factory()->create(['setting_key' => $key, 'setting_value' => $value]);
-    }
-}
 
 dataset('site pages', [
     'home' => ['/', 'Trang chủ'],

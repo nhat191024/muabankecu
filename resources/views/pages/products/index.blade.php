@@ -1,12 +1,35 @@
 <?php
 
-use App\Livewire\SystemPageComponent;
+use App\Livewire\ProductListComponent;
+use App\Models\Category;
+use App\Models\Page;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\View\View;
 
-new class extends SystemPageComponent
+new class extends ProductListComponent
 {
-    protected function systemPageSlug(): string
+    protected function listUrl(): string
     {
-        return 'san-pham';
+        return route('products.index');
+    }
+
+    protected function categoryIds(): ?array
+    {
+        return null;
+    }
+
+    protected function filterCategories(): Collection
+    {
+        return Category::visibleProductTree();
+    }
+
+    protected function composePage(View $view): void
+    {
+        $page = Page::system('san-pham');
+
+        $view->with('page', $page)
+            ->title($page->seoTitle())
+            ->layoutData(['description' => $page->seoDescription()]);
     }
 }; ?>
 
@@ -14,4 +37,22 @@ new class extends SystemPageComponent
     <x-site.breadcrumb :items="[['label' => $page->title]]" class="mb-4" />
 
     <h1 class="text-2xl font-bold">{{ $page->title }}</h1>
+
+    @if ($term !== '')
+        <p class="mt-1 text-muted-foreground">Kết quả cho “{{ $term }}”</p>
+    @elseif ($products->currentPage() === 1 && filled($page->content))
+        <div class="typeset mt-3">{!! $page->renderRichContent('content') !!}</div>
+    @endif
+
+    <div class="mt-4">
+        <x-site.product-listing
+            :$products
+            :$filters
+            :$sort
+            :query-string="$queryString"
+            :first-page-url="$firstPageUrl"
+            :tel-url="$telUrl"
+            :$hotline
+        />
+    </div>
 </div>

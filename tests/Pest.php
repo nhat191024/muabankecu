@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Setting;
 use App\Models\User;
 use Database\Seeders\ShieldSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -68,4 +69,16 @@ function userWithPermissions(string ...$permissions): User
     $role->syncPermissions($permissions);
 
     return User::factory()->create()->assignRole($role);
+}
+
+/**
+ * Store the given site settings.
+ *
+ * @param  array<string, string>  $settings
+ */
+function configureSite(array $settings): void
+{
+    foreach ($settings as $key => $value) {
+        Setting::factory()->create(['setting_key' => $key, 'setting_value' => $value]);
+    }
 }
