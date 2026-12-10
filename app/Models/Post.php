@@ -4,7 +4,14 @@ namespace App\Models;
 
 use App\Enums\PublishStatus;
 use App\Models\Concerns\HasOptimizedImages;
+use App\Models\Concerns\HasPublicUrl;
+use App\Models\Concerns\HasSeoMeta;
+use App\Models\Concerns\SetsPublishedAt;
+use Carbon\CarbonImmutable;
 use Database\Factories\PostFactory;
+use Filament\Forms\Components\RichEditor\FileAttachmentProviders\SpatieMediaLibraryFileAttachmentProvider;
+use Filament\Forms\Components\RichEditor\Models\Concerns\InteractsWithRichContent;
+use Filament\Forms\Components\RichEditor\Models\Contracts\HasRichContent;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -23,7 +30,7 @@ use Spatie\MediaLibrary\HasMedia;
  * @property string|null $excerpt
  * @property string|null $content
  * @property PublishStatus $status
- * @property Carbon|null $published_at
+ * @property CarbonImmutable|null $published_at
  * @property string|null $meta_title
  * @property string|null $meta_description
  * @property Carbon|null $created_at
@@ -44,10 +51,10 @@ use Spatie\MediaLibrary\HasMedia;
     'meta_title',
     'meta_description',
 ])]
-class Post extends Model implements HasMedia
+class Post extends Model implements HasMedia, HasRichContent
 {
     /** @use HasFactory<PostFactory> */
-    use HasFactory, HasOptimizedImages;
+    use HasFactory, HasOptimizedImages, HasPublicUrl, HasSeoMeta, InteractsWithRichContent, SetsPublishedAt;
 
     /**
      * Get the attributes that should be cast.
@@ -91,5 +98,42 @@ class Post extends Model implements HasMedia
     public function products(): BelongsToMany
     {
         return $this->belongsToMany(Product::class, 'post_products')->withPivot('sort_order')->orderByPivot('sort_order');
+    }
+
+    protected function setUpRichContent(): void
+    {
+        $this->registerRichContent('content')
+            ->fileAttachmentsVisibility('public')
+            // The provider defaults to private files and a collection named after the column.
+            ->fileAttachmentProvider(
+                SpatieMediaLibraryFileAttachmentProvider::make()
+                    ->collection('content')
+                    ->conversion('large'),
+            );
+    }
+
+    protected function seoDescriptionSources(): array
+    {
+        return ['excerpt', 'content'];
+    }
+
+    protected function pathForSlug(string $slug): ?string
+    {
+        return '/tin-tuc/'.$slug;
+    }
+
+    protected function isPublic(): bool
+    {
+        return $this->status === PublishStatus::Published;
+    }
+
+    protected function wasPublic(): bool
+    {
+        return $this->getOriginal('published_at') !== null;
+    }
+
+    protected function fallbackPath(): string
+    {
+        return '/tin-tuc';
     }
 }

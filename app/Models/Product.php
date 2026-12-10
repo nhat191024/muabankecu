@@ -4,7 +4,14 @@ namespace App\Models;
 
 use App\Enums\PublishStatus;
 use App\Models\Concerns\HasOptimizedImages;
+use App\Models\Concerns\HasPublicUrl;
+use App\Models\Concerns\HasSeoMeta;
+use App\Models\Concerns\SetsPublishedAt;
+use Carbon\CarbonImmutable;
 use Database\Factories\ProductFactory;
+use Filament\Forms\Components\RichEditor\FileAttachmentProviders\SpatieMediaLibraryFileAttachmentProvider;
+use Filament\Forms\Components\RichEditor\Models\Concerns\InteractsWithRichContent;
+use Filament\Forms\Components\RichEditor\Models\Contracts\HasRichContent;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -24,7 +31,7 @@ use Spatie\MediaLibrary\HasMedia;
  * @property string|null $short_description
  * @property string|null $description
  * @property PublishStatus $status
- * @property Carbon|null $published_at
+ * @property CarbonImmutable|null $published_at
  * @property string|null $meta_title
  * @property string|null $meta_description
  * @property Carbon|null $created_at
@@ -45,10 +52,10 @@ use Spatie\MediaLibrary\HasMedia;
     'meta_title',
     'meta_description',
 ])]
-class Product extends Model implements HasMedia
+class Product extends Model implements HasMedia, HasRichContent
 {
     /** @use HasFactory<ProductFactory> */
-    use HasFactory, HasOptimizedImages;
+    use HasFactory, HasOptimizedImages, HasPublicUrl, HasSeoMeta, InteractsWithRichContent, SetsPublishedAt;
 
     /**
      * Get the attributes that should be cast.
@@ -92,5 +99,42 @@ class Product extends Model implements HasMedia
     public function contactMessages(): HasMany
     {
         return $this->hasMany(ContactMessage::class);
+    }
+
+    protected function setUpRichContent(): void
+    {
+        $this->registerRichContent('description')
+            ->fileAttachmentsVisibility('public')
+            // The provider defaults to private files and a collection named after the column.
+            ->fileAttachmentProvider(
+                SpatieMediaLibraryFileAttachmentProvider::make()
+                    ->collection('content')
+                    ->conversion('large'),
+            );
+    }
+
+    protected function seoDescriptionSources(): array
+    {
+        return ['short_description', 'description'];
+    }
+
+    protected function pathForSlug(string $slug): ?string
+    {
+        return '/san-pham/'.$slug;
+    }
+
+    protected function isPublic(): bool
+    {
+        return $this->status === PublishStatus::Published;
+    }
+
+    protected function wasPublic(): bool
+    {
+        return $this->getOriginal('published_at') !== null;
+    }
+
+    protected function fallbackPath(): string
+    {
+        return '/san-pham';
     }
 }

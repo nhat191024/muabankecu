@@ -5,6 +5,8 @@ namespace App\Models;
 use App\Enums\CategoryType;
 use App\Exceptions\CategoryInUseException;
 use App\Models\Concerns\HasOptimizedImages;
+use App\Models\Concerns\HasPublicUrl;
+use App\Models\Concerns\HasSeoMeta;
 use Database\Factories\CategoryFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Collection;
@@ -47,7 +49,16 @@ use Spatie\MediaLibrary\HasMedia;
 class Category extends Model implements HasMedia
 {
     /** @use HasFactory<CategoryFactory> */
-    use HasFactory, HasOptimizedImages;
+    use HasFactory, HasOptimizedImages, HasPublicUrl, HasSeoMeta;
+
+    /**
+     * Mirrors the database default, so a new category counts as visible.
+     *
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'is_visible' => true,
+    ];
 
     /**
      * Get the attributes that should be cast.
@@ -112,5 +123,30 @@ class Category extends Model implements HasMedia
     public function posts(): HasMany
     {
         return $this->hasMany(Post::class);
+    }
+
+    protected function seoDescriptionSources(): array
+    {
+        return ['description'];
+    }
+
+    protected function pathForSlug(string $slug): ?string
+    {
+        return $this->type === CategoryType::Product ? '/danh-muc/'.$slug : null;
+    }
+
+    protected function isPublic(): bool
+    {
+        return $this->is_visible;
+    }
+
+    protected function wasPublic(): bool
+    {
+        return true;
+    }
+
+    protected function fallbackPath(): string
+    {
+        return '/san-pham';
     }
 }

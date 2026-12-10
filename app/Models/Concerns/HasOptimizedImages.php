@@ -33,6 +33,9 @@ trait HasOptimizedImages
 
     protected function addImageCollection(string $name): MediaCollection
     {
-        return $this->addMediaCollection($name)->acceptsMimeTypes(self::IMAGE_MIME_TYPES);
+        // Without a disk here, Filament uploads would go to the private default disk.
+        return $this->addMediaCollection($name)
+            ->acceptsMimeTypes(self::IMAGE_MIME_TYPES)
+            ->useDisk(config('media-library.disk_name'));
     }
 }

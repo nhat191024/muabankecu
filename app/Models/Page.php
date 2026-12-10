@@ -5,7 +5,12 @@ namespace App\Models;
 use App\Enums\PageType;
 use App\Enums\PublishStatus;
 use App\Models\Concerns\HasOptimizedImages;
+use App\Models\Concerns\HasPublicUrl;
+use App\Models\Concerns\HasSeoMeta;
 use Database\Factories\PageFactory;
+use Filament\Forms\Components\RichEditor\FileAttachmentProviders\SpatieMediaLibraryFileAttachmentProvider;
+use Filament\Forms\Components\RichEditor\Models\Concerns\InteractsWithRichContent;
+use Filament\Forms\Components\RichEditor\Models\Contracts\HasRichContent;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -35,10 +40,20 @@ use Spatie\MediaLibrary\HasMedia;
     'meta_title',
     'meta_description',
 ])]
-class Page extends Model implements HasMedia
+class Page extends Model implements HasMedia, HasRichContent
 {
+    /**
+     * Addresses the site uses itself, which a page therefore cannot take.
+     *
+     * @var list<string>
+     */
+    public const array RESERVED_SLUGS = [
+        'admin', 'san-pham', 'tin-tuc', 'danh-muc', 'lien-he', 'home', 'up',
+        'storage', 'livewire', 'filament', 'build', 'css', 'js', 'fonts',
+    ];
+
     /** @use HasFactory<PageFactory> */
-    use HasFactory, HasOptimizedImages;
+    use HasFactory, HasOptimizedImages, HasPublicUrl, HasSeoMeta, InteractsWithRichContent;
 
     /**
      * Get the attributes that should be cast.
@@ -58,5 +73,43 @@ class Page extends Model implements HasMedia
         $this->addImageCollection('cover')->singleFile();
         $this->addImageCollection('og')->singleFile();
         $this->addImageCollection('content');
+    }
+
+    protected function setUpRichContent(): void
+    {
+        $this->registerRichContent('content')
+            ->fileAttachmentsVisibility('public')
+            // The provider defaults to private files and a collection named after the column.
+            ->fileAttachmentProvider(
+                SpatieMediaLibraryFileAttachmentProvider::make()
+                    ->collection('content')
+                    ->conversion('large'),
+            );
+    }
+
+    protected function seoDescriptionSources(): array
+    {
+        return ['content'];
+    }
+
+    protected function pathForSlug(string $slug): ?string
+    {
+        return $this->type === PageType::System ? null : '/'.$slug;
+    }
+
+    protected function isPublic(): bool
+    {
+        return $this->status === PublishStatus::Published;
+    }
+
+    protected function wasPublic(): bool
+    {
+        // A page created without a status is a draft, whatever the instance holds.
+        return in_array($this->getOriginal('status'), [PublishStatus::Published, PublishStatus::Hidden], true);
+    }
+
+    protected function fallbackPath(): string
+    {
+        return '/';
     }
 }
