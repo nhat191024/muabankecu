@@ -50,6 +50,36 @@ class Setting extends Model
         return self::cached()[$key] ?? null;
     }
 
+    /**
+     * The name the website goes by.
+     */
+    public static function siteName(): string
+    {
+        $name = self::valueOf('site_name');
+
+        return filled($name) ? $name : (string) config('app.name');
+    }
+
+    /**
+     * A link that dials the hotline, or null without one.
+     */
+    public static function telUrl(): ?string
+    {
+        $number = (string) preg_replace('/[^0-9+]/', '', (string) self::valueOf('hotline'));
+
+        return $number === '' ? null : 'tel:'.$number;
+    }
+
+    /**
+     * A link that opens a Zalo chat with the shop, or null without a number.
+     */
+    public static function zaloUrl(): ?string
+    {
+        $phone = (string) preg_replace('/[^0-9]/', '', (string) self::valueOf('zalo_phone'));
+
+        return $phone === '' ? null : 'https://zalo.me/'.$phone;
+    }
+
     protected static function booted(): void
     {
         static::saved(fn () => Cache::forget(self::CACHE_KEY));

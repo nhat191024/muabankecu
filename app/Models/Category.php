@@ -61,6 +61,28 @@ class Category extends Model implements HasMedia
     ];
 
     /**
+     * The visible product categories as a tree, in one query. A hidden category
+     * takes its whole branch with it.
+     *
+     * @return Collection<int, Category>
+     */
+    public static function visibleProductTree(): Collection
+    {
+        $categories = self::query()
+            ->where('type', CategoryType::Product)
+            ->where('is_visible', true)
+            ->orderBy('sort_order')
+            ->orderBy('name')
+            ->get();
+
+        foreach ($categories as $category) {
+            $category->setRelation('children', $categories->where('parent_id', $category->id)->values());
+        }
+
+        return $categories->whereNull('parent_id')->values();
+    }
+
+    /**
      * Get the attributes that should be cast.
      *
      * @return array<string, string>

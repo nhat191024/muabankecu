@@ -6,6 +6,7 @@ use App\Models\Post;
 use App\Models\Product;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
 it('links a category to its parent and children', function () {
@@ -52,4 +53,22 @@ it('deletes an unused category together with its image', function () {
     $this->assertModelMissing($category);
     $this->assertModelMissing($image);
     Storage::disk('public')->assertMissing($path);
+});
+
+it('builds the product category tree without hidden branches, in a single query', function () {
+    $root = Category::factory()->create(['name' => 'Root', 'sort_order' => 2]);
+    Category::factory()->create(['name' => 'First root', 'sort_order' => 1]);
+    $child = Category::factory()->for($root, 'parent')->create(['name' => 'Child']);
+    Category::factory()->for($child, 'parent')->create(['name' => 'Grandchild']);
+    $hidden = Category::factory()->for($root, 'parent')->create(['is_visible' => false]);
+    Category::factory()->for($hidden, 'parent')->create();
+    Category::factory()->post()->create();
+
+    DB::enableQueryLog();
+    $tree = Category::visibleProductTree();
+
+    expect($tree->pluck('name')->all())->toBe(['First root', 'Root'])
+        ->and($tree->last()->children->pluck('name')->all())->toBe(['Child'])
+        ->and($tree->last()->children->first()->children->pluck('name')->all())->toBe(['Grandchild'])
+        ->and(DB::getQueryLog())->toHaveCount(1);
 });

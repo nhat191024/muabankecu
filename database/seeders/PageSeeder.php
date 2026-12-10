@@ -14,14 +14,7 @@ class PageSeeder extends Seeder
      */
     public function run(): void
     {
-        $pages = [
-            'home' => 'Trang chủ',
-            'san-pham' => 'Sản phẩm',
-            'tin-tuc' => 'Tin tức',
-            'lien-he' => 'Liên hệ',
-        ];
-
-        foreach ($pages as $slug => $title) {
+        foreach (Page::SYSTEM_PAGES as $slug => $title) {
             Page::firstOrCreate(
                 ['slug' => $slug],
                 ['type' => PageType::System, 'title' => $title, 'status' => PublishStatus::Published],

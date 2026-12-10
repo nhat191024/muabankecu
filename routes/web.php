@@ -1,5 +1,8 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
+use Livewire\Volt\Volt;
 
-Route::view('/', 'welcome')->name('home');
+Volt::route('/', 'home')->name('home');
+Volt::route('/san-pham', 'products.index')->name('products.index');
+Volt::route('/tin-tuc', 'posts.index')->name('posts.index');
+Volt::route('/lien-he', 'contact')->name('contact');

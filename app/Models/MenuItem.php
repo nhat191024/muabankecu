@@ -31,6 +31,36 @@ class MenuItem extends Model
     use HasFactory;
 
     /**
+     * The visible items of one menu with their visible children, in one query.
+     * A hidden parent takes its children with it.
+     *
+     * @return Collection<int, MenuItem>
+     */
+    public static function tree(MenuLocation $location): Collection
+    {
+        $items = self::query()
+            ->where('location', $location)
+            ->where('is_visible', true)
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->get();
+
+        foreach ($items as $item) {
+            $item->setRelation('children', $items->where('parent_id', $item->id)->values());
+        }
+
+        return $items->whereNull('parent_id')->values();
+    }
+
+    /**
+     * Whether the item links to the page being viewed.
+     */
+    public function isCurrent(): bool
+    {
+        return rtrim(url($this->url), '/') === request()->url();
+    }
+
+    /**
      * Get the attributes that should be cast.
      *
      * @return array<string, string>

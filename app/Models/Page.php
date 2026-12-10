@@ -43,6 +43,18 @@ use Spatie\MediaLibrary\HasMedia;
 class Page extends Model implements HasMedia, HasRichContent
 {
     /**
+     * The pages the site is built around, keyed by slug, with their default titles.
+     *
+     * @var array<string, string>
+     */
+    public const array SYSTEM_PAGES = [
+        'home' => 'Trang chủ',
+        'san-pham' => 'Sản phẩm',
+        'tin-tuc' => 'Tin tức',
+        'lien-he' => 'Liên hệ',
+    ];
+
+    /**
      * Addresses the site uses itself, which a page therefore cannot take.
      *
      * @var list<string>
@@ -63,6 +75,15 @@ class Page extends Model implements HasMedia, HasRichContent
                 $page->area_name = null;
             }
         });
+    }
+
+    /**
+     * A system page, or an unsaved one with the default title when it has not been seeded.
+     */
+    public static function system(string $slug): self
+    {
+        return self::query()->where('type', PageType::System)->where('slug', $slug)->first()
+            ?? new self(['type' => PageType::System, 'slug' => $slug, 'title' => self::SYSTEM_PAGES[$slug]]);
     }
 
     /**
