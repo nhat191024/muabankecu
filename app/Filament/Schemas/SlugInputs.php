@@ -22,17 +22,19 @@ class SlugInputs
      * A name field and the slug that follows it while a record is being created.
      *
      * @param  string  $source  name of the field the slug is made from
+     * @param  string|Closure|null  $pathPrefix  start of the public path, null for records without a page
      * @param  list<string>  $reserved  slugs the record may not take (system pages are exempt)
      * @param  Closure|null  $modifyUniqueRule  narrows the uniqueness check, e.g. to one category type
+     * @param  int  $sourceMaxLength  size of the source column
      * @return array{TextInput, TextInput}
      */
-    public static function make(string $source, string $label, string $pathPrefix, array $reserved = [], ?Closure $modifyUniqueRule = null): array
+    public static function make(string $source, string $label, string|Closure|null $pathPrefix, array $reserved = [], ?Closure $modifyUniqueRule = null, int $sourceMaxLength = 200): array
     {
         return [
             TextInput::make($source)
                 ->label($label)
                 ->required()
-                ->maxLength(200)
+                ->maxLength($sourceMaxLength)
                 ->live(onBlur: true)
                 ->afterStateUpdated(function (Get $get, Set $set, ?Model $record, ?string $state, ?string $old): void {
                     // The address of an existing record only changes when someone edits it.

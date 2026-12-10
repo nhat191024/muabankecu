@@ -70,6 +70,14 @@ class Product extends Model implements HasMedia, HasRichContent
         ];
     }
 
+    /**
+     * Whether visitors have ever been able to open the product.
+     */
+    public function hasBeenPublished(): bool
+    {
+        return $this->published_at !== null;
+    }
+
     public function registerMediaCollections(): void
     {
         $this->addImageCollection('images');

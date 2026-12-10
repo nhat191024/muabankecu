@@ -81,11 +81,47 @@ class Category extends Model implements HasMedia
      */
     public function delete(): ?bool
     {
-        if ($this->children()->exists() || $this->products()->exists() || $this->posts()->exists()) {
+        if ($this->isInUse()) {
             throw new CategoryInUseException($this);
         }
 
         return parent::delete();
+    }
+
+    /**
+     * Whether child categories, products or posts still belong to the category.
+     */
+    public function isInUse(): bool
+    {
+        return $this->children()->exists() || $this->products()->exists() || $this->posts()->exists();
+    }
+
+    /**
+     * The ids of every category below this one, at any depth.
+     *
+     * @return list<int>
+     */
+    public function descendantIds(): array
+    {
+        $found = [];
+        $parentIds = [$this->id];
+
+        while ($parentIds !== []) {
+            $children = self::query()
+                ->whereIn('parent_id', $parentIds)
+                // A loop already in the data must not keep this running.
+                ->whereKeyNot([$this->id, ...$found])
+                ->get(['id']);
+
+            $parentIds = [];
+
+            foreach ($children as $child) {
+                $parentIds[] = $child->id;
+                $found[] = $child->id;
+            }
+        }
+
+        return $found;
     }
 
     public function registerMediaCollections(): void
