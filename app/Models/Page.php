@@ -12,6 +12,8 @@ use Filament\Forms\Components\RichEditor\FileAttachmentProviders\SpatieMediaLibr
 use Filament\Forms\Components\RichEditor\Models\Concerns\InteractsWithRichContent;
 use Filament\Forms\Components\RichEditor\Models\Contracts\HasRichContent;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
@@ -84,6 +86,17 @@ class Page extends Model implements HasMedia, HasRichContent
     {
         return self::query()->where('type', PageType::System)->where('slug', $slug)->first()
             ?? new self(['type' => PageType::System, 'slug' => $slug, 'title' => self::SYSTEM_PAGES[$slug]]);
+    }
+
+    /**
+     * The pages visitors can see.
+     *
+     * @param  Builder<Page>  $query
+     */
+    #[Scope]
+    protected function published(Builder $query): void
+    {
+        $query->where('status', PublishStatus::Published);
     }
 
     /**

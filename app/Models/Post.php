@@ -13,6 +13,8 @@ use Filament\Forms\Components\RichEditor\FileAttachmentProviders\SpatieMediaLibr
 use Filament\Forms\Components\RichEditor\Models\Concerns\InteractsWithRichContent;
 use Filament\Forms\Components\RichEditor\Models\Contracts\HasRichContent;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -55,6 +57,46 @@ class Post extends Model implements HasMedia, HasRichContent
 {
     /** @use HasFactory<PostFactory> */
     use HasFactory, HasOptimizedImages, HasPublicUrl, HasSeoMeta, InteractsWithRichContent, SetsPublishedAt;
+
+    /**
+     * The posts visitors can see.
+     *
+     * @param  Builder<Post>  $query
+     */
+    #[Scope]
+    protected function published(Builder $query): void
+    {
+        $query->where('status', PublishStatus::Published);
+    }
+
+    /**
+     * Latest first; the id settles equal dates.
+     *
+     * @param  Builder<Post>  $query
+     */
+    #[Scope]
+    protected function newest(Builder $query): void
+    {
+        $query->latest('published_at')->latest('id');
+    }
+
+    /**
+     * Other published posts to read next, newest first: from the same category,
+     * or from anywhere for a post without one.
+     *
+     * @return Collection<int, Post>
+     */
+    public function related(int $limit = 3): Collection
+    {
+        return self::query()
+            ->published()
+            ->when($this->category_id !== null, fn (Builder $query): Builder => $query->where('category_id', $this->category_id))
+            ->whereKeyNot($this->id)
+            ->newest()
+            ->limit($limit)
+            ->with('media')
+            ->get();
+    }
 
     /**
      * Get the attributes that should be cast.

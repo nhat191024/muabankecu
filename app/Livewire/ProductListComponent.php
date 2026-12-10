@@ -75,7 +75,7 @@ abstract class ProductListComponent extends Component
             ->when(
                 $this->sort === 'name',
                 fn (Builder $builder): Builder => $builder->orderBy('name')->orderBy('id'),
-                fn (Builder $builder): Builder => $builder->latest('published_at')->latest('id'),
+                fn (Builder $builder): Builder => $builder->newest(),
             )
             ->with('media')
             ->paginate(self::PER_PAGE)

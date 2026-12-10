@@ -17,6 +17,7 @@ class BannerForm
                 ImageUpload::make('image', 'image')
                     ->label('Ảnh')
                     ->required()
+                    ->helperText('Nên dùng ảnh ngang, khoảng 1600×700.')
                     ->columnSpanFull(),
                 TextInput::make('title')
                     ->label('Dòng giới thiệu')

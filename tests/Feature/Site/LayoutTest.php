@@ -45,7 +45,7 @@ it('takes the title, heading and description from the system page', function (st
         ->assertSee('<h1 class="text-2xl font-bold">Tiêu đề '.$title.'</h1>', false);
 })->with('site pages');
 
-it('links the hotline and Zalo in the header, footer and floating buttons', function () {
+it('links the hotline and Zalo in the header, home buttons, footer and floating buttons', function () {
     configureSite([
         'hotline' => '0900 000 111',
         'zalo_phone' => '0900000222',
@@ -59,10 +59,10 @@ it('links the hotline and Zalo in the header, footer and floating buttons', func
         ->assertSee('href="mailto:lienhe@example.com"', false)
         ->getContent();
 
-    expect(substr_count($html, 'href="tel:0900000111"'))->toBe(3)
-        ->and(substr_count($html, 'data-track="call"'))->toBe(3)
-        ->and(substr_count($html, 'href="https://zalo.me/0900000222"'))->toBe(3)
-        ->and(substr_count($html, 'data-track="zalo"'))->toBe(3);
+    expect(substr_count($html, 'href="tel:0900000111"'))->toBe(4)
+        ->and(substr_count($html, 'data-track="call"'))->toBe(4)
+        ->and(substr_count($html, 'href="https://zalo.me/0900000222"'))->toBe(4)
+        ->and(substr_count($html, 'data-track="zalo"'))->toBe(4);
 });
 
 it('leaves out the buttons of a number that is not set', function () {

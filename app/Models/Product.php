@@ -113,11 +113,21 @@ class Product extends Model implements HasMedia, HasRichContent
             ->published()
             ->where('category_id', $this->category_id)
             ->whereKeyNot($this->id)
-            ->latest('published_at')
-            ->latest('id')
+            ->newest()
             ->limit($limit)
             ->with('media')
             ->get();
+    }
+
+    /**
+     * Latest first; the id settles equal dates.
+     *
+     * @param  Builder<Product>  $query
+     */
+    #[Scope]
+    protected function newest(Builder $query): void
+    {
+        $query->latest('published_at')->latest('id');
     }
 
     /**
