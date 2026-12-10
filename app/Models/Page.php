@@ -55,6 +55,16 @@ class Page extends Model implements HasMedia, HasRichContent
     /** @use HasFactory<PageFactory> */
     use HasFactory, HasOptimizedImages, HasPublicUrl, HasSeoMeta, InteractsWithRichContent;
 
+    protected static function booted(): void
+    {
+        static::saving(function (Page $page): void {
+            // Only area pages are about a place; a type change must not leave the old one behind.
+            if ($page->type !== PageType::Area) {
+                $page->area_name = null;
+            }
+        });
+    }
+
     /**
      * Get the attributes that should be cast.
      *
