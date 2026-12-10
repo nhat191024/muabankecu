@@ -1,6 +1,9 @@
 <?php
 
+use App\Models\User;
+use Database\Seeders\ShieldSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
 /*
@@ -44,7 +47,25 @@ expect()->extend('toBeOne', function () {
 |
 */
 
-function something()
+/**
+ * An account holding the super admin role with every seeded permission.
+ */
+function superAdmin(): User
 {
-    // ..
+    test()->seed(ShieldSeeder::class);
+
+    return User::factory()->superAdmin()->create();
+}
+
+/**
+ * An account that may open the panel and holds only the given permissions.
+ */
+function userWithPermissions(string ...$permissions): User
+{
+    test()->seed(ShieldSeeder::class);
+
+    $role = Role::findOrCreate('editor');
+    $role->syncPermissions($permissions);
+
+    return User::factory()->create()->assignRole($role);
 }
