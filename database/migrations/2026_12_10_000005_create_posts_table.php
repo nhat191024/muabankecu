@@ -19,12 +19,10 @@ return new class extends Migration
             $table->string('slug', 190)->unique('uq_posts_slug');
             $table->string('excerpt', 500)->nullable();
             $table->mediumText('content')->nullable();
-            $table->foreignId('cover_media_id')->nullable()->constrained('media', indexName: 'fk_posts_cover_media_id')->nullOnDelete();
             $table->enum('status', ['draft', 'published', 'hidden'])->default('draft');
             $table->dateTime('published_at')->nullable();
             $table->string('meta_title')->nullable();
             $table->string('meta_description', 320)->nullable();
-            $table->foreignId('og_media_id')->nullable()->constrained('media', indexName: 'fk_posts_og_media_id')->nullOnDelete();
             $table->timestamp('created_at')->useCurrent();
             $table->timestamp('updated_at')->useCurrent()->useCurrentOnUpdate();
 

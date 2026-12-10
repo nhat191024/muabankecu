@@ -2,7 +2,13 @@
 
 namespace App\Providers;
 
+use App\Models\Banner;
+use App\Models\Category;
+use App\Models\Page;
+use App\Models\Post;
+use App\Models\Product;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\ServiceProvider;
@@ -24,6 +30,21 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configureDefaults();
+        $this->configureMorphMap();
+    }
+
+    /**
+     * Store short aliases instead of class names in polymorphic type columns.
+     */
+    protected function configureMorphMap(): void
+    {
+        Relation::morphMap([
+            'banner' => Banner::class,
+            'category' => Category::class,
+            'page' => Page::class,
+            'post' => Post::class,
+            'product' => Product::class,
+        ]);
     }
 
     /**

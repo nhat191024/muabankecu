@@ -3,7 +3,6 @@
 namespace Database\Factories;
 
 use App\Models\Banner;
-use App\Models\Media;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -19,7 +18,6 @@ class BannerFactory extends Factory
     public function definition(): array
     {
         return [
-            'media_id' => Media::factory(),
             'title' => fake()->sentence(),
             'link_url' => fake()->url(),
         ];

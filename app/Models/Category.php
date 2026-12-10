@@ -3,6 +3,8 @@
 namespace App\Models;
 
 use App\Enums\CategoryType;
+use App\Exceptions\CategoryInUseException;
+use App\Models\Concerns\HasOptimizedImages;
 use Database\Factories\CategoryFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Collection;
@@ -11,6 +13,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
+use Spatie\MediaLibrary\HasMedia;
 
 /**
  * @property int $id
@@ -23,14 +26,12 @@ use Illuminate\Support\Carbon;
  * @property bool $is_visible
  * @property string|null $meta_title
  * @property string|null $meta_description
- * @property int|null $og_media_id
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read Category|null $parent
  * @property-read Collection<int, Category> $children
  * @property-read Collection<int, Product> $products
  * @property-read Collection<int, Post> $posts
- * @property-read Media|null $ogMedia
  */
 #[Fillable([
     'parent_id',
@@ -42,12 +43,11 @@ use Illuminate\Support\Carbon;
     'is_visible',
     'meta_title',
     'meta_description',
-    'og_media_id',
 ])]
-class Category extends Model
+class Category extends Model implements HasMedia
 {
     /** @use HasFactory<CategoryFactory> */
-    use HasFactory;
+    use HasFactory, HasOptimizedImages;
 
     /**
      * Get the attributes that should be cast.
@@ -60,6 +60,26 @@ class Category extends Model
             'type' => CategoryType::class,
             'is_visible' => 'boolean',
         ];
+    }
+
+    /**
+     * Refuse before the media library removes the files: the database would only
+     * reject the delete afterwards, when the images are already gone.
+     *
+     * @throws CategoryInUseException
+     */
+    public function delete(): ?bool
+    {
+        if ($this->children()->exists() || $this->products()->exists() || $this->posts()->exists()) {
+            throw new CategoryInUseException($this);
+        }
+
+        return parent::delete();
+    }
+
+    public function registerMediaCollections(): void
+    {
+        $this->addImageCollection('og')->singleFile();
     }
 
     /**
@@ -92,13 +112,5 @@ class Category extends Model
     public function posts(): HasMany
     {
         return $this->hasMany(Post::class);
-    }
-
-    /**
-     * @return BelongsTo<Media, $this>
-     */
-    public function ogMedia(): BelongsTo
-    {
-        return $this->belongsTo(Media::class, 'og_media_id');
     }
 }

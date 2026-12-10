@@ -1,8 +1,9 @@
 <?php
 
-use App\Models\Media;
 use App\Models\Post;
 use App\Models\Product;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 
 it('returns related products by their sort order', function () {
     $post = Post::factory()->create();
@@ -16,11 +17,14 @@ it('returns related products by their sort order', function () {
     expect($post->products->modelKeys())->toBe([$second->id, $first->id]);
 });
 
-it('clears its cover when the media is deleted', function () {
-    $cover = Media::factory()->create();
-    $post = Post::factory()->for($cover, 'coverMedia')->create();
+it('replaces the cover when a new one is added', function () {
+    Storage::fake('public');
+    $post = Post::factory()->create();
+    $old = $post->addMedia(UploadedFile::fake()->image('old.jpg'))->toMediaCollection('cover');
+    $oldPath = $old->getPathRelativeToRoot();
 
-    $cover->delete();
+    $new = $post->addMedia(UploadedFile::fake()->image('new.jpg'))->toMediaCollection('cover');
 
-    expect($post->refresh()->cover_media_id)->toBeNull();
+    expect($post->refresh()->getMedia('cover')->modelKeys())->toBe([$new->id]);
+    Storage::disk('public')->assertMissing($oldPath);
 });

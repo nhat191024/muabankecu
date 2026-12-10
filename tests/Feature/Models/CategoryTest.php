@@ -1,9 +1,12 @@
 <?php
 
+use App\Exceptions\CategoryInUseException;
 use App\Models\Category;
+use App\Models\Post;
 use App\Models\Product;
-use Illuminate\Database\QueryException;
 use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 
 it('links a category to its parent and children', function () {
     $parent = Category::factory()->create();
@@ -21,8 +24,32 @@ it('allows a slug to be reused only across category types', function () {
         ->toThrow(UniqueConstraintViolationException::class);
 });
 
-it('rejects deleting a category that still has products', function () {
-    $product = Product::factory()->create();
+it('keeps the category and its image when deletion is rejected', function (Closure $use) {
+    Storage::fake('public');
+    $category = Category::factory()->create();
+    $image = $category->addMedia(UploadedFile::fake()->image('og.jpg'))->toMediaCollection('og');
+    $use($category);
 
-    expect(fn () => $product->category->delete())->toThrow(QueryException::class);
+    expect(fn () => $category->delete())->toThrow(CategoryInUseException::class);
+
+    $this->assertModelExists($category);
+    $this->assertModelExists($image);
+    Storage::disk('public')->assertExists($image->getPathRelativeToRoot());
+})->with([
+    'a child category' => fn (Category $category) => Category::factory()->for($category, 'parent')->create(),
+    'a product' => fn (Category $category) => Product::factory()->for($category)->create(),
+    'a post' => fn (Category $category) => Post::factory()->for($category)->create(),
+]);
+
+it('deletes an unused category together with its image', function () {
+    Storage::fake('public');
+    $category = Category::factory()->create();
+    $image = $category->addMedia(UploadedFile::fake()->image('og.jpg'))->toMediaCollection('og');
+    $path = $image->getPathRelativeToRoot();
+
+    $category->delete();
+
+    $this->assertModelMissing($category);
+    $this->assertModelMissing($image);
+    Storage::disk('public')->assertMissing($path);
 });

@@ -23,7 +23,6 @@ return new class extends Migration
             $table->dateTime('published_at')->nullable();
             $table->string('meta_title')->nullable();
             $table->string('meta_description', 320)->nullable();
-            $table->foreignId('og_media_id')->nullable()->constrained('media', indexName: 'fk_products_og_media_id')->nullOnDelete();
             $table->timestamp('created_at')->useCurrent();
             $table->timestamp('updated_at')->useCurrent()->useCurrentOnUpdate();
 

@@ -13,7 +13,6 @@ return new class extends Migration
     {
         Schema::create('banners', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('media_id')->constrained('media', indexName: 'fk_banners_media_id')->restrictOnDelete();
             $table->string('title', 200)->nullable();
             $table->string('link_url')->nullable();
             $table->integer('sort_order')->default(0);
