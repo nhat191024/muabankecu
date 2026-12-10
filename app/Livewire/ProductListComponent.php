@@ -93,6 +93,16 @@ abstract class ProductListComponent extends Component
             'hotline' => Setting::valueOf('hotline'),
         ]);
 
+        $view->layoutData([
+            'pageNumber' => $products->currentPage(),
+            'robots' => match (true) {
+                $products->currentPage() > $products->lastPage() => 'noindex',
+                // Search results are for the visitor who asked, not for search engines.
+                $term !== '' => 'noindex, follow',
+                default => null,
+            },
+        ]);
+
         $this->composePage($view);
     }
 }

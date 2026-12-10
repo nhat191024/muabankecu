@@ -47,7 +47,7 @@ new class extends ProductListComponent
 
         $view->with('category', $category)
             ->title($category->seoTitle())
-            ->layoutData(['description' => $category->seoDescription()]);
+            ->layoutData(['description' => $category->seoDescription(), 'record' => $category]);
     }
 }; ?>
 

@@ -23,7 +23,7 @@
 
         <a href="{{ route('home') }}" class="flex items-center text-lg font-bold text-primary">
             @if ($logoUrl)
-                <img src="{{ $logoUrl }}" alt="{{ $siteName }}" class="h-10 w-auto">
+                <img src="{{ $logoUrl }}" alt="{{ $siteName }}" {{ new \Illuminate\View\ComponentAttributeBag($logoSize) }} class="h-10 w-auto">
             @else
                 {{ $siteName }}
             @endif

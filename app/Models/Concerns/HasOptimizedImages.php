@@ -29,6 +29,15 @@ trait HasOptimizedImages
                 ->fit(Fit::Max, $size, $size)
                 ->format('webp');
         }
+
+        // The picture of a shared link: Facebook and Zalo are not reliable with WebP.
+        $this->addMediaConversion('share')
+            ->performOnCollections('og', 'cover', 'images')
+            ->nonQueued()
+            ->fit(Fit::Max, 1200, 1200)
+            // JPG has no transparency, which would otherwise come out black.
+            ->background('#ffffff')
+            ->format('jpg');
     }
 
     protected function addImageCollection(string $name): MediaCollection

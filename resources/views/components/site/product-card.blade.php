@@ -1,5 +1,5 @@
-{{-- Needs the product's media loaded. The name is the only link; it stretches over the whole card. --}}
-@props(['product', 'heading' => 'h2'])
+{{-- Needs the product's media loaded. The name is the only link; it stretches over the whole card. Pass lazy as false for a card on the first screen. --}}
+@props(['product', 'heading' => 'h2', 'lazy' => true])
 
 @php($image = $product->getFirstMedia('images'))
 
@@ -12,7 +12,7 @@
             alt="{{ $product->name }}"
             width="400"
             height="400"
-            loading="lazy"
+            @if ($lazy) loading="lazy" @endif
             class="aspect-square w-full bg-muted object-contain"
         >
     @else

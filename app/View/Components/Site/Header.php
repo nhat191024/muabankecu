@@ -6,6 +6,7 @@ use App\Enums\MenuLocation;
 use App\Models\Category;
 use App\Models\MenuItem;
 use App\Models\Setting;
+use App\Services\SiteImages;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\View\Component;
@@ -14,7 +15,10 @@ class Header extends Component
 {
     public string $siteName;
 
-    public ?string $logoUrl;
+    public ?string $logoUrl = null;
+
+    /** @var array{width: int, height: int}|array{} */
+    public array $logoSize = [];
 
     public ?string $hotline;
 
@@ -31,7 +35,7 @@ class Header extends Component
     public function __construct()
     {
         $this->siteName = Setting::siteName();
-        $this->logoUrl = $this->findLogo();
+        $this->findLogo();
         $this->hotline = Setting::valueOf('hotline');
         $this->telUrl = Setting::telUrl();
         $this->zaloUrl = Setting::zaloUrl();
@@ -45,16 +49,23 @@ class Header extends Component
     }
 
     /**
-     * The logo file dropped into public/images, if there is one.
+     * Take the logo file dropped into public/images, with its size so the header
+     * keeps its shape while the picture loads. An SVG states no size here.
      */
-    private function findLogo(): ?string
+    private function findLogo(): void
     {
-        foreach (['images/logo.svg', 'images/logo.png'] as $path) {
-            if (is_file(public_path($path))) {
-                return asset($path);
-            }
+        $path = SiteImages::logoPath();
+
+        if ($path === null) {
+            return;
         }
 
-        return null;
+        $this->logoUrl = asset($path);
+        // Quiet on purpose: a damaged file must not take every page down with it.
+        $size = @getimagesize(public_path($path));
+
+        if ($size !== false) {
+            $this->logoSize = ['width' => $size[0], 'height' => $size[1]];
+        }
     }
 }

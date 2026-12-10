@@ -17,3 +17,5 @@
         @endforeach
     </ol>
 </nav>
+
+<x-site.json-ld :data="\App\Services\StructuredData::breadcrumbs($items)" />

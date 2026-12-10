@@ -29,7 +29,7 @@ new class extends ProductListComponent
 
         $view->with('page', $page)
             ->title($page->seoTitle())
-            ->layoutData(['description' => $page->seoDescription()]);
+            ->layoutData(['description' => $page->seoDescription(), 'record' => $page]);
     }
 }; ?>
 
@@ -41,7 +41,7 @@ new class extends ProductListComponent
     @if ($term !== '')
         <p class="mt-1 text-muted-foreground">Kết quả cho “{{ $term }}”</p>
     @elseif ($products->currentPage() === 1 && filled($page->content))
-        <div class="typeset mt-3">{!! $page->renderRichContent('content') !!}</div>
+        <x-site.rich-content :html="$page->renderRichContent('content')" class="mt-3" />
     @endif
 
     <div class="mt-4">

@@ -1,9 +1,12 @@
+{{-- A page with a second search box gives it its own id. --}}
+@props(['id' => 'site-search'])
+
 <form action="{{ route('products.index') }}" method="get" role="search" {{ $attributes }}>
-    <label for="site-search" class="sr-only">Tìm sản phẩm</label>
+    <label for="{{ $id }}" class="sr-only">Tìm sản phẩm</label>
     {{-- The label stays outside the group, which would otherwise treat it as the first control. --}}
     <div role="group" class="button-group flex w-full">
         <input
-            id="site-search"
+            id="{{ $id }}"
             type="search"
             name="q"
             value="{{ is_string(request('q')) ? request('q') : '' }}"

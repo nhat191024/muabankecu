@@ -2,6 +2,7 @@
 
 use App\Livewire\SystemPageComponent;
 use App\Models\Post;
+use Illuminate\View\View;
 use Livewire\WithPagination;
 
 new class extends SystemPageComponent
@@ -15,20 +16,22 @@ new class extends SystemPageComponent
         return 'tin-tuc';
     }
 
-    /**
-     * @return array<string, mixed>
-     */
-    public function with(): array
+    public function rendering(View $view): void
     {
-        return [
-            'posts' => Post::query()
-                ->published()
-                ->newest()
-                ->with('media')
-                ->paginate(self::PER_PAGE)
-                // The default path is relative to the Livewire request once the component updates.
-                ->withPath(route('posts.index')),
-        ];
+        parent::rendering($view);
+
+        $posts = Post::query()
+            ->published()
+            ->newest()
+            ->with('media')
+            ->paginate(self::PER_PAGE)
+            // The default path is relative to the Livewire request once the component updates.
+            ->withPath(route('posts.index'));
+
+        $view->with('posts', $posts)->layoutData([
+            'pageNumber' => $posts->currentPage(),
+            'robots' => $posts->currentPage() > $posts->lastPage() ? 'noindex' : null,
+        ]);
     }
 }; ?>
 
@@ -38,7 +41,7 @@ new class extends SystemPageComponent
     <h1 class="text-2xl font-bold">{{ $page->title }}</h1>
 
     @if ($posts->currentPage() === 1 && filled($page->content))
-        <div class="typeset mt-3">{!! $page->renderRichContent('content') !!}</div>
+        <x-site.rich-content :html="$page->renderRichContent('content')" class="mt-3" />
     @endif
 
     <div data-results class="mt-4 flex scroll-mt-4 flex-col gap-4">
@@ -52,7 +55,7 @@ new class extends SystemPageComponent
             <ul class="grid gap-3 sm:grid-cols-2 md:gap-4 lg:grid-cols-3" wire:loading.class="opacity-50">
                 @foreach ($posts as $post)
                     <li wire:key="post-{{ $post->id }}">
-                        <x-site.post-card :$post />
+                        <x-site.post-card :$post :lazy="$loop->index >= 3" />
                     </li>
                 @endforeach
             </ul>

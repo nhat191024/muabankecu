@@ -12,6 +12,8 @@ export default defineConfig({
                 bunny('Be Vietnam Pro', {
                     weights: [400, 500, 600, 700],
                     subsets: ['latin', 'latin-ext', 'vietnamese'],
+                    // The other weights load when text first needs them.
+                    preload: [{ weight: 400 }],
                 }),
             ],
         }),

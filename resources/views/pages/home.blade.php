@@ -6,6 +6,7 @@ use App\Models\Category;
 use App\Models\Post;
 use App\Models\Product;
 use App\Models\Setting;
+use App\Services\StructuredData;
 
 new class extends SystemPageComponent
 {
@@ -40,6 +41,7 @@ new class extends SystemPageComponent
         return [
             'banners' => Banner::shown(),
             'siteName' => Setting::siteName(),
+            'organization' => StructuredData::organization(),
             'sections' => $sections,
             'posts' => Post::query()->published()->newest()->limit(self::LATEST_POSTS)->with('media')->get(),
         ];
@@ -47,6 +49,8 @@ new class extends SystemPageComponent
 }; ?>
 
 <div class="flex flex-col gap-8">
+    <x-site.json-ld :data="$organization" />
+
     <div class="flex flex-col gap-4">
         <h1 class="text-2xl font-bold">{{ $page->title }}</h1>
 
@@ -58,7 +62,7 @@ new class extends SystemPageComponent
     </div>
 
     @if (filled($page->content))
-        <div class="typeset">{!! $page->renderRichContent('content') !!}</div>
+        <x-site.rich-content :html="$page->renderRichContent('content')" />
     @endif
 
     @foreach ($sections as ['category' => $category, 'products' => $products])

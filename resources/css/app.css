@@ -1,5 +1,21 @@
 @import 'tailwindcss';
-@import 'basecoat-css';
+
+/* Only the Basecoat parts the templates use, to keep the file small. A new component needs its line here. */
+@import 'basecoat-css/base/base.css';
+@import 'basecoat-css/styles/vega.css';
+@import 'basecoat-css/components/alert.css';
+@import 'basecoat-css/components/breadcrumb.css';
+@import 'basecoat-css/components/button.css';
+@import 'basecoat-css/components/button-group.css';
+@import 'basecoat-css/components/card.css';
+@import 'basecoat-css/components/checkbox.css';
+@import 'basecoat-css/components/empty.css';
+@import 'basecoat-css/components/field.css';
+@import 'basecoat-css/components/input.css';
+@import 'basecoat-css/components/label.css';
+@import 'basecoat-css/components/native-select.css';
+@import 'basecoat-css/components/select.css';
+@import 'basecoat-css/components/textarea.css';
 @import 'basecoat-css/typeset';
 
 @source '../views';

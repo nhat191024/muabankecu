@@ -1,5 +1,5 @@
-{{-- Needs the post's media loaded. The title is the only link; it stretches over the whole card. --}}
-@props(['post', 'heading' => 'h2'])
+{{-- Needs the post's media loaded. The title is the only link; it stretches over the whole card. Pass lazy as false for a card on the first screen. --}}
+@props(['post', 'heading' => 'h2', 'lazy' => true])
 
 @php($image = $post->getFirstMedia('cover'))
 
@@ -12,7 +12,7 @@
             alt="{{ $post->title }}"
             width="800"
             height="450"
-            loading="lazy"
+            @if ($lazy) loading="lazy" @endif
             class="aspect-video w-full bg-muted object-cover"
         >
     @else

@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Post;
+use App\Services\StructuredData;
 use Illuminate\View\View;
 use Livewire\Attributes\Locked;
 use Livewire\Volt\Component;
@@ -23,13 +24,16 @@ new class extends Component
             'post' => $post,
             'products' => $post->products()->published()->with('media')->get(),
             'related' => $post->related(),
+            'article' => StructuredData::article($post),
         ])
             ->title($post->seoTitle())
-            ->layoutData(['description' => $post->seoDescription()]);
+            ->layoutData(['description' => $post->seoDescription(), 'record' => $post, 'ogType' => 'article']);
     }
 }; ?>
 
 <div class="flex flex-col gap-8">
+    <x-site.json-ld :data="$article" />
+
     <article class="flex flex-col gap-4">
         <x-site.breadcrumb :items="[['label' => 'Tin tức', 'url' => route('posts.index')], ['label' => $post->title]]" />
 
@@ -60,7 +64,7 @@ new class extends Component
         @endif
 
         @if (filled($post->content))
-            <div class="typeset max-w-3xl">{!! $post->renderRichContent('content') !!}</div>
+            <x-site.rich-content :html="$post->renderRichContent('content')" class="max-w-3xl" />
         @endif
     </article>
 

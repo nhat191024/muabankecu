@@ -19,6 +19,6 @@ abstract class SystemPageComponent extends Component
 
         $view->with('page', $page)
             ->title($page->seoTitle())
-            ->layoutData(['description' => $page->seoDescription()]);
+            ->layoutData(['description' => $page->seoDescription(), 'record' => $page]);
     }
 }

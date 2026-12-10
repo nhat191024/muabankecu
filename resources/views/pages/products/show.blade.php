@@ -26,7 +26,7 @@ new class extends Component
             'related' => $product->related(),
         ])
             ->title($product->seoTitle())
-            ->layoutData(['description' => $product->seoDescription()]);
+            ->layoutData(['description' => $product->seoDescription(), 'record' => $product, 'ogType' => 'product']);
     }
 }; ?>
 
@@ -74,7 +74,7 @@ new class extends Component
     @if (filled($product->description))
         <section aria-labelledby="product-description">
             <h2 id="product-description" class="text-xl font-bold">Mô tả chi tiết</h2>
-            <div class="typeset mt-3">{!! $product->renderRichContent('description') !!}</div>
+            <x-site.rich-content :html="$product->renderRichContent('description')" class="mt-3" />
         </section>
     @endif
 

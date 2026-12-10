@@ -10,7 +10,7 @@ new class extends ContactPageComponent {}; ?>
     <h1 class="text-2xl font-bold">{{ $page->title }}</h1>
 
     @if (filled($page->content))
-        <div class="typeset mt-3">{!! $page->renderRichContent('content') !!}</div>
+        <x-site.rich-content :html="$page->renderRichContent('content')" class="mt-3" />
     @endif
 
     @php($twoColumns = $hasContactDetails || $mapUrl)

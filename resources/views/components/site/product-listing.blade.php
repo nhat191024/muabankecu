@@ -46,7 +46,7 @@
         <ul class="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4 lg:grid-cols-4" wire:loading.class="opacity-50">
             @foreach ($products as $product)
                 <li wire:key="product-{{ $product->id }}">
-                    <x-site.product-card :product="$product" />
+                    <x-site.product-card :product="$product" :lazy="$loop->index >= 4" />
                 </li>
             @endforeach
         </ul>

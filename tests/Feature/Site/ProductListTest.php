@@ -27,12 +27,22 @@ it('shows each published product as a card with image, name, code and one link',
         ->assertSee('Mã: KV-100')
         ->assertSee('srcset="'.$media->getUrl('thumb').' 400w, '.$media->getUrl('medium').' 800w"', false)
         ->assertSee('alt="Kệ sắt V lỗ"', false)
-        ->assertSee('loading="lazy"', false)
         ->assertDontSee('Sản phẩm nháp')
         ->assertDontSee('Sản phẩm đã ẩn')
         ->getContent();
 
     expect(substr_count($html, 'href="/san-pham/'.$product->slug.'"'))->toBe(1);
+});
+
+it('loads the pictures of the first row at once and the rest when scrolled to', function () {
+    foreach (Product::factory()->count(6)->published()->create() as $product) {
+        $product->addMedia(UploadedFile::fake()->image('shelf.jpg', 100, 100))->toMediaCollection('images');
+    }
+
+    $html = $this->get('/san-pham')->assertOk()->getContent();
+
+    expect(substr_count($html, 'srcset='))->toBe(6)
+        ->and(substr_count($html, 'loading="lazy"'))->toBe(2);
 });
 
 it('holds the place of a missing image', function () {

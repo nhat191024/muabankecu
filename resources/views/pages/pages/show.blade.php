@@ -28,7 +28,7 @@ new class extends Component
 
         $view->with('page', $page)
             ->title($page->seoTitle())
-            ->layoutData(['description' => $page->seoDescription()]);
+            ->layoutData(['description' => $page->seoDescription(), 'record' => $page]);
     }
 }; ?>
 
@@ -52,7 +52,7 @@ new class extends Component
         @endif
 
         @if (filled($page->content))
-            <div class="typeset max-w-3xl">{!! $page->renderRichContent('content') !!}</div>
+            <x-site.rich-content :html="$page->renderRichContent('content')" class="max-w-3xl" />
         @endif
     </article>
 
