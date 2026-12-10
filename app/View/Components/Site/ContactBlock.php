@@ -29,7 +29,7 @@ class ContactBlock extends Component
 
     public function shouldRender(): bool
     {
-        return $this->telUrl !== null || $this->zaloUrl !== null || filled($this->email) || filled($this->address);
+        return Setting::hasContactDetails();
     }
 
     public function render(): View

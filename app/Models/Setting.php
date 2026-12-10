@@ -80,6 +80,27 @@ class Setting extends Model
         return $phone === '' ? null : 'https://zalo.me/'.$phone;
     }
 
+    /**
+     * The Google Maps frame to show, or null. Any other address is not framed.
+     */
+    public static function mapEmbedUrl(): ?string
+    {
+        $url = (string) self::valueOf('google_maps_embed');
+
+        return str_starts_with($url, 'https://www.google.com/maps/embed') ? $url : null;
+    }
+
+    /**
+     * Whether there is any way to reach the shop to show.
+     */
+    public static function hasContactDetails(): bool
+    {
+        return self::telUrl() !== null
+            || self::zaloUrl() !== null
+            || filled(self::valueOf('email'))
+            || filled(self::valueOf('address'));
+    }
+
     protected static function booted(): void
     {
         static::saved(fn () => Cache::forget(self::CACHE_KEY));

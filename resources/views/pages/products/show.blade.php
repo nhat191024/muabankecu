@@ -65,6 +65,8 @@ new class extends Component
                 </div>
 
                 <x-site.contact-block />
+
+                <a href="{{ route('contact', ['san-pham' => $product->slug]) }}" class="btn h-11 px-4 text-base" data-variant="outline">Gửi yêu cầu tư vấn</a>
             </div>
         </div>
     </div>
