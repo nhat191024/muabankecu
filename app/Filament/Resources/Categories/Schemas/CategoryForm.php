@@ -61,6 +61,9 @@ class CategoryForm
                 TextInput::make('sort_order')
                     ->label('Thứ tự')
                     ->integer()
+                    // Larger numbers do not fit the column on MySQL.
+                    ->minValue(0)
+                    ->maxValue(1_000_000)
                     ->required()
                     ->default(0),
                 SeoSection::make('name')

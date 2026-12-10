@@ -175,3 +175,12 @@ it('explains why a category in use cannot be deleted and keeps its image', funct
     'a product' => [fn (Category $category) => Product::factory()->for($category)->create()],
     'a post' => [fn (Category $category) => Post::factory()->for($category)->create()],
 ]);
+
+it('rejects an order number outside the range', function (int $sortOrder) {
+    $this->actingAs(superAdmin());
+
+    Livewire::test(CreateCategory::class)
+        ->fillForm(['name' => 'Kệ sắt', 'sort_order' => $sortOrder])
+        ->call('create')
+        ->assertHasFormErrors(['sort_order']);
+})->with([-1, 1_000_001]);

@@ -43,6 +43,14 @@ class Redirect extends Model
     }
 
     /**
+     * Send everything that points at this row's path straight to its target.
+     */
+    public function repointIncoming(): void
+    {
+        self::query()->where('to_path', $this->from_path)->update(['to_path' => $this->to_path]);
+    }
+
+    /**
      * Free a path that has content again.
      */
     public static function release(string $path): void

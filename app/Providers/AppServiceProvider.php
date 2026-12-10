@@ -9,6 +9,7 @@ use App\Models\Post;
 use App\Models\Product;
 use BezhanSalleh\FilamentShield\Facades\FilamentShield;
 use Carbon\CarbonImmutable;
+use Filament\Resources\Resource;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
@@ -54,6 +55,9 @@ class AppServiceProvider extends ServiceProvider
     protected function configureDefaults(): void
     {
         Date::use(CarbonImmutable::class);
+
+        // Vietnamese does not capitalise every word of a title.
+        Resource::titleCaseModelLabel(false);
 
         DB::prohibitDestructiveCommands(
             app()->isProduction(),

@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Cache;
 
 /**
  * @property string $setting_key
@@ -22,4 +23,36 @@ class Setting extends Model
     use HasFactory;
 
     const CREATED_AT = null;
+
+    private const string CACHE_KEY = 'settings';
+
+    /**
+     * Every setting, keyed by name. The site reads its configuration through here.
+     *
+     * @return array<string, string|null>
+     */
+    public static function cached(): array
+    {
+        // Plain arrays only: the cache is not allowed to unserialize objects.
+        return Cache::rememberForever(self::CACHE_KEY, function (): array {
+            $settings = [];
+
+            foreach (self::query()->get() as $setting) {
+                $settings[$setting->setting_key] = $setting->setting_value;
+            }
+
+            return $settings;
+        });
+    }
+
+    public static function valueOf(string $key): ?string
+    {
+        return self::cached()[$key] ?? null;
+    }
+
+    protected static function booted(): void
+    {
+        static::saved(fn () => Cache::forget(self::CACHE_KEY));
+        static::deleted(fn () => Cache::forget(self::CACHE_KEY));
+    }
 }

@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\ContactMessageStatus;
+use Carbon\CarbonImmutable;
 use Database\Factories\ContactMessageFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -18,9 +19,9 @@ use Illuminate\Support\Carbon;
  * @property string $content
  * @property string|null $source_url
  * @property ContactMessageStatus $status
- * @property Carbon|null $consented_at
- * @property Carbon|null $notified_at
- * @property Carbon|null $handled_at
+ * @property CarbonImmutable|null $consented_at
+ * @property CarbonImmutable|null $notified_at
+ * @property CarbonImmutable|null $handled_at
  * @property Carbon|null $created_at
  * @property-read Product|null $product
  */
@@ -41,6 +42,17 @@ class ContactMessage extends Model
     use HasFactory;
 
     const UPDATED_AT = null;
+
+    protected static function booted(): void
+    {
+        static::saving(function (ContactMessage $message): void {
+            if ($message->status !== ContactMessageStatus::Handled) {
+                $message->handled_at = null;
+            } elseif ($message->handled_at === null) {
+                $message->handled_at = now();
+            }
+        });
+    }
 
     /**
      * Get the attributes that should be cast.
