@@ -5,7 +5,9 @@
             rel="noopener"
             data-track="zalo"
             aria-label="Chat Zalo"
-            class="flex size-14 items-center justify-center rounded-full border-2 border-brand bg-white text-sm font-bold text-brand shadow-lg"
+            class="btn size-14 rounded-full border-2 border-primary bg-background font-bold text-primary shadow-lg hover:bg-muted"
+            data-variant="outline"
+            data-size="icon-lg"
         >
             Zalo
         </a>
@@ -16,7 +18,8 @@
             href="{{ $telUrl }}"
             data-track="call"
             aria-label="Gọi hotline"
-            class="flex size-14 items-center justify-center rounded-full bg-brand text-white shadow-lg hover:bg-brand-strong"
+            class="btn size-14 rounded-full shadow-lg"
+            data-size="icon-lg"
         >
             <x-heroicon-o-phone class="size-6" aria-hidden="true" />
         </a>

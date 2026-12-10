@@ -1,11 +1,11 @@
 @props(['menu', 'categories'])
 
 @if ($menu->isNotEmpty() || $categories->isNotEmpty())
-    <nav aria-label="Menu chính" class="hidden border-t border-gray-200 lg:block">
+    <nav aria-label="Menu chính" class="hidden border-t lg:block">
         <ul class="mx-auto flex max-w-6xl flex-wrap items-center gap-1 px-4">
             @if ($categories->isNotEmpty())
                 <li
-                    class="relative mr-2"
+                    class="relative my-1 mr-2"
                     x-data="{ open: false }"
                     x-on:click.outside="open = false"
                     x-on:keydown.escape="open = false; $refs.toggle.focus()"
@@ -18,7 +18,7 @@
                         x-bind:aria-expanded="open"
                         aria-expanded="false"
                         aria-controls="category-menu"
-                        class="flex h-11 items-center gap-2 bg-brand px-4 font-semibold text-white hover:bg-brand-strong"
+                        class="btn h-11 gap-2 px-4 text-base font-semibold"
                     >
                         <x-heroicon-o-squares-2x2 class="size-5" aria-hidden="true" />
                         Danh mục sản phẩm
@@ -29,7 +29,7 @@
                         tabindex="-1"
                         x-show="open"
                         x-cloak
-                        class="absolute top-full left-0 z-30 max-h-[70vh] w-72 overflow-y-auto rounded-b-lg border border-gray-200 bg-white p-2 shadow-lg"
+                        class="absolute top-full left-0 z-30 max-h-[70vh] w-72 overflow-y-auto rounded-md border bg-popover p-1 text-popover-foreground shadow-md"
                     >
                         <x-site.category-list :categories="$categories" />
                     </div>
@@ -39,7 +39,7 @@
             @foreach ($menu as $item)
                 @if ($item->children->isEmpty())
                     <li>
-                        <x-site.menu-link :url="$item->url" class="flex h-11 items-center px-3 font-medium hover:text-brand">
+                        <x-site.menu-link :url="$item->url" class="flex h-11 items-center px-3 font-medium hover:text-primary">
                             {{ $item->label }}
                         </x-site.menu-link>
                     </li>
@@ -54,7 +54,7 @@
                         x-on:keydown.escape="open = false; $refs.toggle.focus()"
                         x-on:focusout="if (! $el.contains($event.relatedTarget)) open = false"
                     >
-                        <x-site.menu-link :url="$item->url" class="flex h-11 items-center pl-3 font-medium hover:text-brand">
+                        <x-site.menu-link :url="$item->url" class="flex h-11 items-center pl-3 font-medium hover:text-primary">
                             {{ $item->label }}
                         </x-site.menu-link>
                         <button
@@ -65,7 +65,9 @@
                             aria-expanded="false"
                             aria-controls="submenu-{{ $item->id }}"
                             aria-label="Mở mục con của {{ $item->label }}"
-                            class="flex h-11 w-8 items-center justify-center hover:text-brand"
+                            class="btn h-11 w-8"
+                            data-variant="ghost"
+                            data-size="icon"
                         >
                             <x-heroicon-m-chevron-down class="size-4" aria-hidden="true" />
                         </button>
@@ -75,11 +77,11 @@
                             tabindex="-1"
                             x-show="open"
                             x-cloak
-                            class="absolute top-full left-0 z-30 min-w-56 rounded-b-lg border border-gray-200 bg-white p-2 shadow-lg"
+                            class="absolute top-full left-0 z-30 min-w-56 rounded-md border bg-popover p-1 text-popover-foreground shadow-md"
                         >
                             @foreach ($item->children as $child)
                                 <li>
-                                    <x-site.menu-link :url="$child->url" class="block rounded px-3 py-2 hover:bg-brand-soft">
+                                    <x-site.menu-link :url="$child->url" class="block rounded-sm px-3 py-2 hover:bg-accent">
                                         {{ $child->label }}
                                     </x-site.menu-link>
                                 </li>

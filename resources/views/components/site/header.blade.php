@@ -2,7 +2,7 @@
     x-data="{ drawer: false }"
     x-on:keydown.escape.window="drawer = false"
     x-on:resize.window="if (window.matchMedia('(min-width: 64rem)').matches) drawer = false"
-    class="border-b border-gray-200 bg-white"
+    class="border-b bg-background"
 >
     <div class="mx-auto flex max-w-6xl flex-wrap items-center gap-3 px-4 py-3">
         @if ($menu->isNotEmpty() || $categories->isNotEmpty())
@@ -13,13 +13,15 @@
                 aria-expanded="false"
                 aria-controls="mobile-menu"
                 aria-label="Mở menu"
-                class="-ml-2 flex size-11 items-center justify-center rounded-lg hover:bg-brand-soft lg:hidden"
+                class="btn -ml-2 size-11 lg:hidden"
+                data-variant="ghost"
+                data-size="icon"
             >
                 <x-heroicon-o-bars-3 class="size-6" aria-hidden="true" />
             </button>
         @endif
 
-        <a href="{{ route('home') }}" class="flex items-center text-lg font-bold text-brand">
+        <a href="{{ route('home') }}" class="flex items-center text-lg font-bold text-primary">
             @if ($logoUrl)
                 <img src="{{ $logoUrl }}" alt="{{ $siteName }}" class="h-10 w-auto">
             @else
@@ -35,9 +37,10 @@
                     href="{{ $telUrl }}"
                     data-track="call"
                     aria-label="Gọi {{ $hotline }}"
-                    class="flex h-11 items-center gap-2 rounded-lg px-2 font-semibold hover:bg-brand-soft"
+                    class="btn h-11 gap-2 px-2 text-base font-semibold"
+                    data-variant="ghost"
                 >
-                    <x-heroicon-o-phone class="size-5 text-brand" aria-hidden="true" />
+                    <x-heroicon-o-phone class="size-5 text-primary" aria-hidden="true" />
                     <span class="hidden sm:inline">{{ $hotline }}</span>
                 </a>
             @endif
@@ -47,7 +50,8 @@
                     href="{{ $zaloUrl }}"
                     rel="noopener"
                     data-track="zalo"
-                    class="flex h-11 items-center rounded-lg border border-brand px-3 text-sm font-semibold text-brand hover:bg-brand-soft"
+                    class="btn h-11 border-primary px-3 font-semibold text-primary"
+                    data-variant="outline"
                 >
                     Zalo
                 </a>

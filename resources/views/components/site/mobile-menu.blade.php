@@ -10,13 +10,15 @@
             aria-modal="true"
             aria-label="Menu"
             x-trap.noscroll="drawer"
-            class="absolute inset-y-0 left-0 flex w-80 max-w-[85vw] flex-col gap-4 overflow-y-auto bg-white p-4"
+            class="absolute inset-y-0 left-0 flex w-80 max-w-[85vw] flex-col gap-4 overflow-y-auto border-r bg-background p-4 shadow-lg"
         >
             <button
                 type="button"
                 x-on:click="drawer = false"
                 aria-label="Đóng menu"
-                class="flex size-11 shrink-0 items-center justify-center self-end rounded-lg hover:bg-brand-soft"
+                class="btn size-11 shrink-0 self-end"
+                data-variant="ghost"
+                data-size="icon"
             >
                 <x-heroicon-o-x-mark class="size-6" aria-hidden="true" />
             </button>
@@ -26,15 +28,15 @@
                     <ul>
                         @foreach ($menu as $item)
                             <li>
-                                <x-site.menu-link :url="$item->url" class="block rounded px-3 py-3 font-semibold hover:bg-brand-soft">
+                                <x-site.menu-link :url="$item->url" class="block rounded-md px-3 py-3 font-semibold hover:bg-accent">
                                     {{ $item->label }}
                                 </x-site.menu-link>
 
                                 @if ($item->children->isNotEmpty())
-                                    <ul class="ml-3 border-l border-gray-200 pl-2">
+                                    <ul class="ml-3 border-l pl-2">
                                         @foreach ($item->children as $child)
                                             <li>
-                                                <x-site.menu-link :url="$child->url" class="block rounded px-3 py-3 hover:bg-brand-soft">
+                                                <x-site.menu-link :url="$child->url" class="block rounded-md px-3 py-3 hover:bg-accent">
                                                     {{ $child->label }}
                                                 </x-site.menu-link>
                                             </li>
@@ -48,8 +50,8 @@
             @endif
 
             @if ($categories->isNotEmpty())
-                <nav aria-label="Danh mục sản phẩm" class="border-t border-gray-200 pt-4">
-                    <p class="px-3 pb-2 text-sm font-semibold text-gray-500">Danh mục sản phẩm</p>
+                <nav aria-label="Danh mục sản phẩm" class="border-t pt-4">
+                    <p class="px-3 pb-2 text-sm font-semibold text-muted-foreground">Danh mục sản phẩm</p>
                     <x-site.category-list :categories="$categories" />
                 </nav>
             @endif

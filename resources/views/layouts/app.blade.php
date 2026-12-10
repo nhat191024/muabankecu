@@ -3,8 +3,8 @@
     <head>
         <x-site.head :title="$title ?? null" :description="$description ?? null" />
     </head>
-    <body class="flex min-h-screen flex-col bg-white font-sans text-gray-900 antialiased">
-        <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-60 focus:rounded-lg focus:bg-brand focus:px-4 focus:py-2 focus:text-white">
+    <body class="flex min-h-screen flex-col font-sans antialiased">
+        <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-60 focus:rounded-md focus:bg-primary focus:px-4 focus:py-2 focus:text-primary-foreground">
             Bỏ qua đến nội dung
         </a>
 
