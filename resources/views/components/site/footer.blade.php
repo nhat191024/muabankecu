@@ -1,15 +1,15 @@
 {{-- The bottom padding keeps the floating buttons off the last line. --}}
-<footer class="bg-neutral-900 pb-36 text-neutral-300 lg:pb-8">
+<footer class="border-t-4 border-highlight bg-slate-900 pb-36 text-slate-300 lg:pb-8">
     <div class="mx-auto grid max-w-6xl grid-cols-[repeat(auto-fit,minmax(min(16rem,100%),1fr))] gap-8 px-4 py-10">
         <div class="flex flex-col items-start">
-            <p class="pb-3 text-lg font-bold text-amber-400">{{ $siteName }}</p>
+            <p class="pb-3 text-lg font-bold text-highlight">{{ $siteName }}</p>
 
             @if (filled($address))
                 <p class="whitespace-pre-line">{{ $address }}</p>
             @endif
 
             @if ($telUrl)
-                <p>Hotline: <a href="{{ $telUrl }}" data-track="call" class="inline-block py-2.5 text-lg font-bold text-white hover:text-amber-400">{{ $hotline }}</a></p>
+                <p>Hotline: <a href="{{ $telUrl }}" data-track="call" class="inline-block py-2.5 text-lg font-bold text-white hover:text-highlight">{{ $hotline }}</a></p>
             @endif
 
             @if (filled($email))
@@ -17,13 +17,13 @@
             @endif
 
             @if ($zaloUrl)
-                <p><a href="{{ $zaloUrl }}" rel="noopener" data-track="zalo" class="inline-block py-2.5 font-semibold text-white hover:text-amber-400">Chat qua Zalo</a></p>
+                <p><a href="{{ $zaloUrl }}" rel="noopener" data-track="zalo" class="inline-block py-2.5 font-semibold text-white hover:text-highlight">Chat qua Zalo</a></p>
             @endif
         </div>
 
         @if ($categories->isNotEmpty())
             <nav aria-label="Danh mục ở chân trang">
-                <p class="pb-1 font-bold text-amber-400">Sản phẩm</p>
+                <p class="pb-1 font-bold text-highlight">Sản phẩm</p>
                 <ul>
                     @foreach ($categories as $category)
                         <li>
@@ -36,14 +36,14 @@
 
         @if ($menu->isNotEmpty())
             <nav aria-label="Liên kết chân trang">
-                <p class="pb-1 font-bold text-amber-400">Thông tin</p>
+                <p class="pb-1 font-bold text-highlight">Thông tin</p>
                 <ul>
                     @foreach ($menu as $item)
                         <li>
                             <x-site.menu-link :url="$item->url" class="inline-block py-2.5 hover:text-white">{{ $item->label }}</x-site.menu-link>
 
                             @if ($item->children->isNotEmpty())
-                                <ul class="flex flex-col pl-3 text-sm text-neutral-400">
+                                <ul class="flex flex-col pl-3 text-sm text-slate-400">
                                     @foreach ($item->children as $child)
                                         <li>
                                             <x-site.menu-link :url="$child->url" class="inline-block py-3 hover:text-white">{{ $child->label }}</x-site.menu-link>
@@ -58,7 +58,7 @@
         @endif
     </div>
 
-    <p class="mx-auto max-w-6xl border-t border-neutral-700 px-4 pt-4 text-sm text-neutral-400">
+    <p class="mx-auto max-w-6xl border-t border-slate-700 px-4 pt-4 text-sm text-slate-400">
         © {{ now()->year }} {{ $siteName }}
     </p>
 </footer>

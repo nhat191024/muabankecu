@@ -21,7 +21,7 @@
         </div>
     @endif
 
-    <p class="absolute top-2 left-2 rounded-sm bg-neutral-900/75 px-2 py-0.5 text-xs font-medium text-white">Mã: {{ $product->code }}</p>
+    <p class="absolute top-2 left-2 rounded-sm bg-slate-900/80 px-2 py-0.5 text-xs font-medium text-white">Mã: {{ $product->code }}</p>
 
     <section class="flex flex-1 flex-col justify-between gap-2 text-center">
         <{{ $heading }} class="line-clamp-2 font-semibold">

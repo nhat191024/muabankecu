@@ -65,8 +65,6 @@ new class extends SystemPageComponent
                 @if (filled($page->content))
                     <x-site.rich-content :html="$page->renderRichContent('content')" />
                 @endif
-
-                <x-site.contact-buttons class="sm:max-w-md" />
             </div>
         </div>
     </div>

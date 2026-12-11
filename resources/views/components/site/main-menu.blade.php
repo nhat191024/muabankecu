@@ -18,7 +18,7 @@
                         x-bind:aria-expanded="open"
                         aria-expanded="false"
                         aria-controls="category-menu"
-                        class="btn h-11 w-64 justify-start gap-2 px-4 text-base font-semibold"
+                        class="btn h-11 w-64 justify-start gap-2 bg-highlight px-4 text-base font-semibold text-highlight-foreground hover:bg-highlight/85 hover:text-highlight-foreground"
                         data-variant="secondary"
                     >
                         <x-heroicon-o-squares-2x2 class="size-5" aria-hidden="true" />

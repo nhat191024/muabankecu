@@ -60,7 +60,7 @@
                     class="btn h-11 gap-2 px-2"
                     data-variant="ghost"
                 >
-                    <span class="flex size-9 items-center justify-center rounded-full bg-primary text-primary-foreground">
+                    <span class="flex size-9 items-center justify-center rounded-full bg-highlight text-highlight-foreground">
                         <x-heroicon-o-phone class="size-5" aria-hidden="true" />
                     </span>
                     <span class="hidden flex-col items-start leading-tight sm:flex">
