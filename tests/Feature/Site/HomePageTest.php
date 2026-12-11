@@ -5,7 +5,9 @@ use App\Models\Category;
 use App\Models\Page;
 use App\Models\Post;
 use App\Models\Product;
+use Database\Seeders\DatabaseSeeder;
 use Database\Seeders\PageSeeder;
+use Database\Seeders\SiteContentSeeder;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -59,6 +61,52 @@ it('shows the service introduction written on the home page', function () {
     Page::query()->where('slug', 'home')->firstOrFail()->update(['content' => '<p>Thu mua kệ cũ tận nơi</p>']);
 
     $this->get('/')->assertSee('<p>Thu mua kệ cũ tận nơi</p>', false);
+});
+
+it('draws the text under each second heading as a numbered block', function () {
+    $this->seed(PageSeeder::class);
+    configureSite(['hotline' => '0900000111']);
+    Page::query()->where('slug', 'home')->firstOrFail()->update([
+        'content' => '<p>Lời mở đầu</p><blockquote><p>Khẩu hiệu</p></blockquote>'
+            .'<h2>Nhãn nhỏ | Đầu mục một</h2><p>Nội dung một</p>'
+            .'<h2>Đầu mục hai</h2><p>Nội dung hai</p>',
+    ]);
+
+    $this->get('/')
+        ->assertOk()
+        ->assertSeeInOrder([
+            '</h1>', 'Lời mở đầu', 'href="tel:0900000111"', 'Khẩu hiệu',
+            '>I</span>', 'Nhãn nhỏ</p>', '>Đầu mục một</h2>', 'Nội dung một',
+            '>II</span>', '>Đầu mục hai</h2>', 'Nội dung hai',
+        ], false)
+        ->assertDontSee('>Nhãn nhỏ |', false);
+});
+
+it('starts a new site with text and search descriptions of its own', function () {
+    $this->seed(DatabaseSeeder::class);
+
+    $this->get('/')
+        ->assertOk()
+        ->assertSee('<title>Thanh lý kệ trung tải cũ giá rẻ toàn quốc - ', false)
+        ->assertSee('<meta name="description" content="Thu mua, thanh lý kệ trung tải', false)
+        ->assertSee('>Thu Mua - Thanh Lý Kệ Cũ Toàn Quốc</h1>', false)
+        ->assertSee('href="tel:0924418888"', false)
+        ->assertSee('Thanh lý kệ khuôn cũ');
+
+    $this->get('/san-pham')->assertSee('<title>Kệ trung tải, kệ pallet cũ thanh lý - ', false);
+});
+
+it('keeps what was written in the admin panel when seeded again', function () {
+    $this->seed(PageSeeder::class);
+    $home = Page::query()->where('slug', 'home')->firstOrFail();
+    $home->update(['title' => 'Tiêu đề riêng', 'content' => '<p>Bài của tôi</p>']);
+
+    $this->seed(SiteContentSeeder::class);
+
+    expect($home->refresh())
+        ->title->toBe('Tiêu đề riêng')
+        ->content->toBe('<p>Bài của tôi</p>')
+        ->meta_title->not->toBeEmpty();
 });
 
 it('shows the eight newest products of each top category and its visible branch', function () {

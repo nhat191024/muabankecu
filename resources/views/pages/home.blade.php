@@ -42,6 +42,8 @@ new class extends SystemPageComponent
             'banners' => Banner::shown(),
             'siteName' => Setting::siteName(),
             'organization' => StructuredData::organization(),
+            'telUrl' => Setting::telUrl(),
+            'hotline' => Setting::valueOf('hotline'),
             'sections' => $sections,
             'posts' => Post::query()->published()->newest()->limit(self::LATEST_POSTS)->with('media')->get(),
         ];
@@ -51,23 +53,22 @@ new class extends SystemPageComponent
 <div class="flex flex-col gap-4">
     <x-site.json-ld :data="$organization" />
 
-    <div class="flex items-start gap-4">
-        <x-site.category-sidebar class="w-64 shrink-0" />
+    @if ($banners->isNotEmpty())
+        <div class="flex items-start gap-4">
+            <x-site.category-sidebar class="w-64 shrink-0" />
 
-        <div class="flex min-w-0 flex-1 flex-col gap-4">
-            @if ($banners->isNotEmpty())
+            <div class="min-w-0 flex-1">
                 <x-site.banner-slider :$banners :site-name="$siteName" />
-            @endif
-
-            <div class="panel flex flex-col gap-4">
-                <h1 class="text-2xl font-bold">{{ $page->title }}</h1>
-
-                @if (filled($page->content))
-                    <x-site.rich-content :html="$page->renderRichContent('content')" />
-                @endif
             </div>
         </div>
-    </div>
+    @endif
+
+    <x-site.home-intro
+        :title="$page->title"
+        :html="filled($page->content) ? (string) $page->renderRichContent('content') : ''"
+        :tel-url="$telUrl"
+        :$hotline
+    />
 
     @foreach ($sections as ['category' => $category, 'products' => $products])
         <section wire:key="category-{{ $category->id }}" aria-labelledby="category-{{ $category->id }}" class="overflow-hidden rounded-xl border bg-card">

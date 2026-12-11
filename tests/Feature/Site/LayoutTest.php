@@ -22,7 +22,7 @@ it('opens on an empty database with default headings and no empty menus', functi
     $this->get($path)
         ->assertOk()
         ->assertSee("<title>{$title} - Kệ Cũ</title>", false)
-        ->assertSee('<h1 class="text-2xl font-bold">'.$title.'</h1>', false)
+        ->assertSee('>'.$title.'</h1>', false)
         ->assertDontSee('<meta name="description"', false)
         ->assertDontSee('aria-label="Menu chính"', false)
         ->assertDontSee('aria-controls="mobile-menu"', false)
@@ -42,10 +42,10 @@ it('takes the title, heading and description from the system page', function (st
         ->assertOk()
         ->assertSee("<title>Thẻ {$title} - Kệ Sắt</title>", false)
         ->assertSee("<meta name=\"description\" content=\"Mô tả {$title}\">", false)
-        ->assertSee('<h1 class="text-2xl font-bold">Tiêu đề '.$title.'</h1>', false);
+        ->assertSee('>Tiêu đề '.$title.'</h1>', false);
 })->with('site pages');
 
-it('links the hotline and Zalo in the header, footer and floating buttons', function () {
+it('links the hotline and Zalo in the header, footer and floating buttons, and the hotline on the home page', function () {
     configureSite([
         'hotline' => '0900 000 111',
         'zalo_phone' => '0900000222',
@@ -59,8 +59,8 @@ it('links the hotline and Zalo in the header, footer and floating buttons', func
         ->assertSee('href="mailto:lienhe@example.com"', false)
         ->getContent();
 
-    expect(substr_count($html, 'href="tel:0900000111"'))->toBe(3)
-        ->and(substr_count($html, 'data-track="call"'))->toBe(3)
+    expect(substr_count($html, 'href="tel:0900000111"'))->toBe(4)
+        ->and(substr_count($html, 'data-track="call"'))->toBe(4)
         ->and(substr_count($html, 'href="https://zalo.me/0900000222"'))->toBe(3)
         ->and(substr_count($html, 'data-track="zalo"'))->toBe(3);
 });

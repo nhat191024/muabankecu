@@ -20,6 +20,7 @@ class DatabaseSeeder extends Seeder
         $this->call([
             PageSeeder::class,
             SettingSeeder::class,
+            SiteContentSeeder::class,
             ShieldSeeder::class,
         ]);
 
