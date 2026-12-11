@@ -1,0 +1,32 @@
+{
+    "$schema": "https://schema.railpack.com",
+    "packages": {
+        "node": "26"
+    },
+    "steps": {
+        "extensions": {
+            "commands": [
+                "...",
+                "install-php-extensions exif gd intl opcache pdo_mysql zip",
+                "rm -f /app/public/index.php"
+            ]
+        },
+        "install:composer": {
+            "variables": {
+                "COMPOSER_NO_DEV": "1"
+            }
+        },
+        "build": {
+            "commands": [
+                "...",
+                "php artisan filament:assets"
+            ]
+        }
+    },
+    "deploy": {
+        "variables": {
+            "APP_LOCALE": "vi",
+            "LOG_LEVEL": "info"
+        }
+    }
+}
