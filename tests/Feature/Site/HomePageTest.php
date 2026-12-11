@@ -61,7 +61,7 @@ it('shows the service introduction written on the home page', function () {
     $this->get('/')->assertSee('<p>Thu mua kệ cũ tận nơi</p>', false);
 });
 
-it('shows the four newest products of each top category and its visible branch', function () {
+it('shows the eight newest products of each top category and its visible branch', function () {
     $racks = Category::factory()->create(['name' => 'Kệ kho', 'slug' => 'ke-kho']);
     $child = Category::factory()->for($racks, 'parent')->create();
     $hidden = Category::factory()->for($racks, 'parent')->create(['is_visible' => false]);
@@ -72,13 +72,15 @@ it('shows the four newest products of each top category and its visible branch',
     $product($racks, 'Hàng hai', 2);
     $product($racks, 'Hàng ba', 3);
     $product($racks, 'Hàng bốn', 4);
-    $product($racks, 'Hàng năm', 5);
+    foreach (['năm' => 5, 'sáu' => 6, 'bảy' => 7, 'tám' => 8, 'chín' => 9] as $name => $daysAgo) {
+        $product($racks, "Hàng {$name}", $daysAgo);
+    }
     $product($hidden, 'Hàng nhánh ẩn', 0);
     Product::factory()->for($racks)->create(['name' => 'Hàng nháp']);
 
     $this->get('/')
-        ->assertSeeInOrder(['>Kệ kho</h2>', 'href="/danh-muc/ke-kho" class="btn', 'Xem thêm', 'Hàng một', 'Hàng hai', 'Hàng ba', 'Hàng bốn'], false)
-        ->assertDontSee('Hàng năm')
+        ->assertSeeInOrder(['>Kệ kho</h2>', 'href="/danh-muc/ke-kho" class="btn', 'Xem thêm', 'Hàng một', 'Hàng hai', 'Hàng ba', 'Hàng bốn', 'Hàng tám'], false)
+        ->assertDontSee('Hàng chín')
         ->assertDontSee('Hàng nhánh ẩn')
         ->assertDontSee('Hàng nháp')
         ->assertDontSee('>Danh mục trống</h2>', false);

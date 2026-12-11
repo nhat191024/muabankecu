@@ -32,8 +32,8 @@ new class extends Component
     }
 }; ?>
 
-<div class="flex flex-col gap-8">
-    <article class="flex flex-col gap-4">
+<div class="flex flex-col gap-4">
+    <article class="panel flex flex-col gap-4">
         <x-site.breadcrumb :items="[['label' => $page->title]]" />
 
         <h1 class="text-2xl font-bold">{{ $page->title }}</h1>

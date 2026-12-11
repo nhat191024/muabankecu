@@ -31,10 +31,10 @@ new class extends Component
     }
 }; ?>
 
-<div class="flex flex-col gap-8">
+<div class="flex flex-col gap-4">
     <x-site.json-ld :data="$article" />
 
-    <article class="flex flex-col gap-4">
+    <article class="panel flex flex-col gap-4">
         <x-site.breadcrumb :items="[['label' => 'Tin tức', 'url' => route('posts.index')], ['label' => $post->title]]" />
 
         <header class="flex flex-col gap-2">
@@ -69,7 +69,7 @@ new class extends Component
     </article>
 
     @if ($products->isNotEmpty())
-        <section aria-labelledby="related-products">
+        <section aria-labelledby="related-products" class="panel">
             <h2 id="related-products" class="text-xl font-bold">Sản phẩm liên quan</h2>
             <ul class="mt-3 grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
                 @foreach ($products as $product)
@@ -82,7 +82,7 @@ new class extends Component
     @endif
 
     @if ($related->isNotEmpty())
-        <section aria-labelledby="related-posts">
+        <section aria-labelledby="related-posts" class="panel">
             <h2 id="related-posts" class="text-xl font-bold">Bài viết liên quan</h2>
             <ul class="mt-3 grid gap-3 md:grid-cols-3 md:gap-4">
                 @foreach ($related as $item)

@@ -1,7 +1,10 @@
 {{-- The category filter, sort box, grid and page links shared by the product list pages. --}}
 @props(['products', 'filters', 'sort', 'allProductsUrl' => null, 'queryString', 'firstPageUrl', 'telUrl', 'hotline'])
 
-<div data-results class="flex scroll-mt-4 flex-col gap-4">
+<div class="flex items-start gap-4">
+    <x-site.category-sidebar class="w-64 shrink-0" />
+
+<div data-results class="panel flex min-w-0 flex-1 scroll-mt-4 flex-col gap-4">
     <div class="flex flex-wrap items-center justify-between gap-3">
         @if ($filters->isNotEmpty() || $allProductsUrl)
             <nav aria-label="Lọc theo danh mục">
@@ -43,7 +46,7 @@
             </section>
         </div>
     @else
-        <ul class="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4 lg:grid-cols-4" wire:loading.class="opacity-50">
+        <ul class="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4" wire:loading.class="opacity-50">
             @foreach ($products as $product)
                 <li wire:key="product-{{ $product->id }}">
                     <x-site.product-card :product="$product" :lazy="$loop->index >= 4" />
@@ -53,4 +56,5 @@
     @endif
 
     {{ $products->onEachSide(1)->links('components.site.pagination', ['firstPageUrl' => $firstPageUrl]) }}
+</div>
 </div>

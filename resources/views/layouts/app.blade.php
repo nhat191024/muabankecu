@@ -16,14 +16,14 @@
             @livewireStyles
         @endif
     </head>
-    <body class="flex min-h-screen flex-col font-sans antialiased">
+    <body class="flex min-h-screen flex-col bg-muted font-sans antialiased">
         <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-60 focus:rounded-md focus:bg-primary focus:px-4 focus:py-2 focus:text-primary-foreground">
             Bỏ qua đến nội dung
         </a>
 
         <x-site.header />
 
-        <main id="main" tabindex="-1" class="mx-auto w-full max-w-6xl flex-1 px-4 py-6">
+        <main id="main" tabindex="-1" class="mx-auto w-full max-w-6xl flex-1 px-4 py-4">
             {{ $slot }}
         </main>
 

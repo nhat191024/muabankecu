@@ -22,6 +22,10 @@ class Header extends Component
 
     public ?string $hotline;
 
+    public ?string $address;
+
+    public ?string $email;
+
     public ?string $telUrl;
 
     public ?string $zaloUrl;
@@ -37,6 +41,8 @@ class Header extends Component
         $this->siteName = Setting::siteName();
         $this->findLogo();
         $this->hotline = Setting::valueOf('hotline');
+        $this->address = Setting::valueOf('address');
+        $this->email = Setting::valueOf('email');
         $this->telUrl = Setting::telUrl();
         $this->zaloUrl = Setting::zaloUrl();
         $this->menu = MenuItem::tree(MenuLocation::Main);

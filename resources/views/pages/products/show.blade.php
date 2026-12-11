@@ -30,7 +30,7 @@ new class extends Component
     }
 }; ?>
 
-<div class="flex flex-col gap-8">
+<div class="flex flex-col gap-4">
     @php
         $trail = [['label' => 'Sản phẩm', 'url' => route('products.index')]];
 
@@ -47,7 +47,7 @@ new class extends Component
     <div class="flex flex-col gap-4">
         <x-site.breadcrumb :items="$trail" />
 
-        <div class="grid items-start gap-6 lg:grid-cols-2">
+        <div class="panel grid items-start gap-6 lg:grid-cols-2">
             <x-site.product-gallery :$product />
 
             <div class="flex min-w-0 flex-col gap-4">
@@ -72,14 +72,14 @@ new class extends Component
     </div>
 
     @if (filled($product->description))
-        <section aria-labelledby="product-description">
+        <section aria-labelledby="product-description" class="panel">
             <h2 id="product-description" class="text-xl font-bold">Mô tả chi tiết</h2>
             <x-site.rich-content :html="$product->renderRichContent('description')" class="mt-3" />
         </section>
     @endif
 
     @if ($related->isNotEmpty())
-        <section aria-labelledby="related-products">
+        <section aria-labelledby="related-products" class="panel">
             <h2 id="related-products" class="text-xl font-bold">Sản phẩm liên quan</h2>
             <ul class="mt-3 grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
                 @foreach ($related as $item)

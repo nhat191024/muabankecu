@@ -39,6 +39,14 @@
     background-color: color-mix(in oklab, var(--primary), black 12%);
 }
 
+/* A white block that groups content on the grey page background. */
+@utility panel {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    background-color: var(--card);
+    padding: calc(var(--spacing) * 4);
+}
+
 /* A wide table from the editor scrolls by itself instead of stretching the page on a phone. */
 .typeset table {
     display: block;

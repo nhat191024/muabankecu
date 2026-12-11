@@ -1,7 +1,7 @@
 @props(['menu', 'categories'])
 
 @if ($menu->isNotEmpty() || $categories->isNotEmpty())
-    <nav aria-label="Menu chính" class="hidden border-t lg:block">
+    <nav aria-label="Menu chính" class="hidden bg-primary text-primary-foreground lg:block">
         <ul class="mx-auto flex max-w-6xl flex-wrap items-center gap-1 px-4">
             @if ($categories->isNotEmpty())
                 <li
@@ -18,7 +18,8 @@
                         x-bind:aria-expanded="open"
                         aria-expanded="false"
                         aria-controls="category-menu"
-                        class="btn h-11 gap-2 px-4 text-base font-semibold"
+                        class="btn h-11 w-64 justify-start gap-2 px-4 text-base font-semibold"
+                        data-variant="secondary"
                     >
                         <x-heroicon-o-squares-2x2 class="size-5" aria-hidden="true" />
                         Danh mục sản phẩm
@@ -39,7 +40,7 @@
             @foreach ($menu as $item)
                 @if ($item->children->isEmpty())
                     <li>
-                        <x-site.menu-link :url="$item->url" class="flex h-11 items-center px-3 font-medium hover:text-primary">
+                        <x-site.menu-link :url="$item->url" class="flex h-11 items-center px-3 font-medium hover:bg-black/15 aria-[current=page]:bg-black/20">
                             {{ $item->label }}
                         </x-site.menu-link>
                     </li>
@@ -54,7 +55,7 @@
                         x-on:keydown.escape="open = false; $refs.toggle.focus()"
                         x-on:focusout="if (! $el.contains($event.relatedTarget)) open = false"
                     >
-                        <x-site.menu-link :url="$item->url" class="flex h-11 items-center pl-3 font-medium hover:text-primary">
+                        <x-site.menu-link :url="$item->url" class="flex h-11 items-center pl-3 font-medium hover:underline">
                             {{ $item->label }}
                         </x-site.menu-link>
                         <button
@@ -65,7 +66,7 @@
                             aria-expanded="false"
                             aria-controls="submenu-{{ $item->id }}"
                             aria-label="Mở mục con của {{ $item->label }}"
-                            class="btn h-11 w-8"
+                            class="btn h-11 w-8 hover:bg-black/15 hover:text-primary-foreground"
                             data-variant="ghost"
                             data-size="icon"
                         >

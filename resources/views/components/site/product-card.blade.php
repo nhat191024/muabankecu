@@ -3,7 +3,7 @@
 
 @php($image = $product->getFirstMedia('images'))
 
-<article {{ $attributes->class(['card relative h-full has-[a:focus-visible]:ring-3 has-[a:focus-visible]:ring-ring', 'pt-0' => $image === null]) }} data-size="sm">
+<article {{ $attributes->class(['card relative h-full transition-shadow hover:shadow-lg has-[a:focus-visible]:ring-3 has-[a:focus-visible]:ring-ring', 'pt-0' => $image === null]) }} data-size="sm">
     @if ($image)
         <img
             src="{{ $image->getUrl('thumb') }}"
@@ -21,10 +21,12 @@
         </div>
     @endif
 
-    <section class="flex flex-col gap-1">
-        <{{ $heading }} class="font-medium">
+    <p class="absolute top-2 left-2 rounded-sm bg-neutral-900/75 px-2 py-0.5 text-xs font-medium text-white">Mã: {{ $product->code }}</p>
+
+    <section class="flex flex-1 flex-col justify-between gap-2 text-center">
+        <{{ $heading }} class="line-clamp-2 font-semibold">
             <a href="{{ $product->publicPath() }}" class="outline-none after:absolute after:inset-0">{{ $product->name }}</a>
         </{{ $heading }}>
-        <p class="text-muted-foreground">Mã: {{ $product->code }}</p>
+        <p class="font-bold text-primary">Giá: Liên hệ</p>
     </section>
 </article>
