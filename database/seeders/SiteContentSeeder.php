@@ -8,7 +8,8 @@ use Illuminate\Database\Seeder;
 
 class SiteContentSeeder extends Seeder
 {
-    private const string HOTLINE = '0924418888';
+    /** The seller's number, for calls and for Zalo. */
+    private const string PHONE = '0924418888';
 
     /**
      * The starting text and search engine descriptions of the system pages.
@@ -20,7 +21,7 @@ class SiteContentSeeder extends Seeder
             'title' => 'Thu Mua - Thanh Lý Kệ Cũ Toàn Quốc',
             'content' => self::HOME_CONTENT,
             'meta_title' => 'Thanh lý kệ trung tải cũ giá rẻ toàn quốc',
-            'meta_description' => 'Thu mua, thanh lý kệ trung tải, kệ selective, kệ pallet, kệ khuôn và kệ công nghiệp cũ giá rẻ trên toàn quốc. Hotline '.self::HOTLINE.'.',
+            'meta_description' => 'Thu mua, thanh lý kệ trung tải, kệ selective, kệ pallet, kệ khuôn và kệ công nghiệp cũ giá rẻ trên toàn quốc. Hotline '.self::PHONE.'.',
         ],
         'san-pham' => [
             'meta_title' => 'Kệ trung tải, kệ pallet cũ thanh lý',
@@ -90,10 +91,12 @@ class SiteContentSeeder extends Seeder
             $page->save();
         }
 
-        $hotline = Setting::query()->where('setting_key', 'hotline')->first();
+        foreach (['hotline', 'zalo_phone'] as $key) {
+            $setting = Setting::query()->where('setting_key', $key)->first();
 
-        if ($hotline !== null && blank($hotline->setting_value)) {
-            $hotline->update(['setting_value' => self::HOTLINE]);
+            if ($setting !== null && blank($setting->setting_value)) {
+                $setting->update(['setting_value' => self::PHONE]);
+            }
         }
     }
 }

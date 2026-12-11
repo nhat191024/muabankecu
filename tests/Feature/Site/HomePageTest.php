@@ -91,6 +91,7 @@ it('starts a new site with text and search descriptions of its own', function ()
         ->assertSee('<meta name="description" content="Thu mua, thanh lý kệ trung tải', false)
         ->assertSee('>Thu Mua - Thanh Lý Kệ Cũ Toàn Quốc</h1>', false)
         ->assertSee('href="tel:0924418888"', false)
+        ->assertSee('href="https://zalo.me/0924418888"', false)
         ->assertSee('Thanh lý kệ khuôn cũ');
 
     $this->get('/san-pham')->assertSee('<title>Kệ trung tải, kệ pallet cũ thanh lý - ', false);
