@@ -85,5 +85,6 @@
     </div>
 
     <x-site.main-menu :menu="$menu" :categories="$categories" />
+    <div class="hazard-stripe" aria-hidden="true"></div>
     <x-site.mobile-menu :menu="$menu" :categories="$categories" />
 </header>

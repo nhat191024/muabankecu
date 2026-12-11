@@ -1,6 +1,9 @@
 {{-- The bottom padding keeps the floating buttons off the last line. --}}
-<footer class="border-t-4 border-highlight bg-slate-900 pb-36 text-slate-300 lg:pb-8">
-    <div class="mx-auto grid max-w-6xl grid-cols-[repeat(auto-fit,minmax(min(16rem,100%),1fr))] gap-8 px-4 py-10">
+<footer class="blueprint relative overflow-hidden bg-slate-900 pb-36 text-slate-300 [--blueprint-line:rgb(255_255_255/0.05)] lg:pb-8">
+    <div class="hazard-stripe" aria-hidden="true"></div>
+    <x-site.rack-art class="absolute right-24 bottom-0 hidden w-44 opacity-20 lg:block" />
+
+    <div class="relative mx-auto grid max-w-6xl grid-cols-[repeat(auto-fit,minmax(min(16rem,100%),1fr))] gap-8 px-4 py-10">
         <div class="flex flex-col items-start">
             <p class="pb-3 text-lg font-bold text-highlight">{{ $siteName }}</p>
 
@@ -58,7 +61,7 @@
         @endif
     </div>
 
-    <p class="mx-auto max-w-6xl border-t border-slate-700 px-4 pt-4 text-sm text-slate-400">
+    <p class="relative mx-auto max-w-6xl border-t border-slate-700 px-4 pt-4 text-sm text-slate-400">
         © {{ now()->year }} {{ $siteName }}
     </p>
 </footer>

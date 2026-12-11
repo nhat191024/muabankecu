@@ -7,7 +7,10 @@
 @endphp
 
 <div class="flex flex-col gap-4">
-    <section class="rounded-xl border border-t-4 border-t-primary bg-linear-to-br from-muted via-card to-amber-50 px-4 py-8 text-center md:px-10">
+    <section class="relative isolate overflow-hidden rounded-xl border border-t-4 border-t-primary bg-linear-to-br from-muted via-card to-amber-50 px-4 py-8 text-center md:px-10">
+        <x-site.rack-art class="absolute bottom-0 left-4 -z-10 hidden w-32 opacity-35 xl:block" />
+        <x-site.rack-art class="absolute right-4 bottom-0 -z-10 hidden w-32 -scale-x-100 opacity-35 xl:block" />
+
         <p class="text-xs font-bold tracking-[0.2em] text-primary uppercase">muabankecu.com</p>
         <h1 class="mt-2 text-2xl font-bold text-primary md:text-3xl">{{ $title }}</h1>
 

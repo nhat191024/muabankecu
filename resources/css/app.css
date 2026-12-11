@@ -51,6 +51,7 @@
     --border: oklch(89% 0.012 250);
     --input: oklch(86% 0.015 250);
     --ring: var(--primary);
+    --blueprint-line: color-mix(in oklab, var(--primary) 8%, transparent);
 }
 
 /* Basecoat lightens a primary button on hover, which leaves white text under 4.5:1 on this colour. */
@@ -65,6 +66,20 @@
     border-radius: var(--radius-xl);
     background-color: var(--card);
     padding: calc(var(--spacing) * 4);
+}
+
+/* The faint squares of a drawing board. A dark block sets --blueprint-line to a light colour. */
+@utility blueprint {
+    background-image:
+        linear-gradient(var(--blueprint-line) 1px, transparent 1px),
+        linear-gradient(90deg, var(--blueprint-line) 1px, transparent 1px);
+    background-size: 2rem 2rem;
+}
+
+/* The slanted stripes that mark a hazard in a warehouse. */
+@utility hazard-stripe {
+    height: calc(var(--spacing) * 2);
+    background-image: repeating-linear-gradient(-45deg, var(--highlight) 0 0.75rem, var(--highlight-foreground) 0.75rem 1.5rem);
 }
 
 /* A wide table from the editor scrolls by itself instead of stretching the page on a phone. */
