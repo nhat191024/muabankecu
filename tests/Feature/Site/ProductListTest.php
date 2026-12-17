@@ -34,6 +34,25 @@ it('shows each published product as a card with image, name, code and one link',
     expect(substr_count($html, 'href="/san-pham/'.$product->slug.'"'))->toBe(1);
 });
 
+it('asks to call the hotline of the settings in place of a price', function () {
+    configureSite(['hotline' => '0900000111']);
+    Product::factory()->published()->create();
+
+    $this->get('/san-pham')
+        ->assertOk()
+        ->assertSee('Liên hệ: 0900000111')
+        ->assertDontSee('Giá:');
+});
+
+it('shows contact alone on a card when there is no hotline', function () {
+    Product::factory()->published()->create();
+
+    $this->get('/san-pham')
+        ->assertOk()
+        ->assertSee('Liên hệ</p>', false)
+        ->assertDontSee('Liên hệ:');
+});
+
 it('loads the pictures of the first row at once and the rest when scrolled to', function () {
     foreach (Product::factory()->count(6)->published()->create() as $product) {
         $product->addMedia(UploadedFile::fake()->image('shelf.jpg', 100, 100))->toMediaCollection('images');

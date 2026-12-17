@@ -1,7 +1,10 @@
 {{-- Needs the product's media loaded. The name is the only link; it stretches over the whole card. Pass lazy as false for a card on the first screen. --}}
 @props(['product', 'heading' => 'h2', 'lazy' => true])
 
-@php($image = $product->getFirstMedia('images'))
+@php
+    $image = $product->getFirstMedia('images');
+    $hotline = \App\Models\Setting::valueOf('hotline');
+@endphp
 
 <article {{ $attributes->class(['card relative h-full transition-shadow hover:shadow-lg has-[a:focus-visible]:ring-3 has-[a:focus-visible]:ring-ring', 'pt-0' => $image === null]) }} data-size="sm">
     @if ($image)
@@ -27,6 +30,6 @@
         <{{ $heading }} class="line-clamp-2 font-semibold">
             <a href="{{ $product->publicPath() }}" class="outline-none after:absolute after:inset-0">{{ $product->name }}</a>
         </{{ $heading }}>
-        <p class="font-bold text-primary">Giá: Liên hệ</p>
+        <p class="font-bold text-primary">Liên hệ{{ filled($hotline) ? ': '.$hotline : '' }}</p>
     </section>
 </article>
